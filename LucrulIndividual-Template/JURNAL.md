@@ -1,8 +1,10 @@
-# Jurnal de lucru — Nume Prenume, varianta nr. __
+# Jurnal de lucru — Tataru Vitalie, varianta nr. 28
 
 ## Sesiuni de lucru
 | Data | Ore | Etapa | Ce am realizat | Dificultăți și rezolvare | Surse/IA |
 |------|-----|-------|----------------|--------------------------|----------|
+| 06.11 | 1,5 | S0    | Creare repo și proiect WPF | Structurare corectă în repo | Documentație |
+
 
 ## Reflecția etapei S1
 - **Realizat:**
