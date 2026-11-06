@@ -22,10 +22,10 @@
         <Menu Grid.Row="0"
               Background="#F5F5F5"
               Padding="5">
-            <MenuItem Header="_Fișier"
-                      Foreground="#333333">
+            <MenuItem Header="_Fișier">
                 <MenuItem Header="_Ieșire"
-                          Click="MeniuIesire_Click" />
+                          Click="MeniuIesire_Click"
+                          ToolTip="Închide aplicația curentă" />
             </MenuItem>
             <MenuItem Header="_Ajutor"
                       Foreground="#333333">
