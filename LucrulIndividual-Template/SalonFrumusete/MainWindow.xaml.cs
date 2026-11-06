@@ -16,7 +16,7 @@ namespace SalonFrumusete
 
             string dataCurenta = DateTime.Now.ToString("dd.MM.yyyy");
             this.Title = $"Salon de Frumusețe - Management Programări | Astăzi: {dataCurenta}";
-            stbStatus.Content = $"Gata - Sistem Salon de Frumusețe v0.2 | Dată: {dataCurenta}";
+            stbStatus.Content = $"Aplicație - Sistem Salon de Frumusețe | Dată: {dataCurenta}";
         }
 
         private void MeniuDespre_Click(object sender, RoutedEventArgs e)
