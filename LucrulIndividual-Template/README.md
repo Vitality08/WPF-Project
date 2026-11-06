@@ -1,7 +1,7 @@
-# Nume Prenume — Lucrul individual TAP
+#Tataru Vitalie — Lucrul individual TAP
 
 **Disciplina:** Tehnologii avansate de programare · **Grupa:** PAP.2341 · **Anul de studii:** 2026–2027
-**Nr. în catalog (varianta):** __ · **Tema:** „__________”
+**Nr. în catalog (varianta):** 28 · **Tema:** „Salon de frumusețe”
 
 > Înlocuiți titlul cu numele vostru și completați secțiunile de mai jos (vezi Anexa A din fișa de lucru).
 > Depozitul se numește `LucrulIndividual-Nume-Prenume` și se află în organizația PAPP2341.
