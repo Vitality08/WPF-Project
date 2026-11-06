@@ -1,12 +1,108 @@
 ﻿<Window x:Class="SalonFrumusete.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:SalonFrumusete"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="Salon de Frumusețe - Management Programări"
+        Height="600"
+        Width="900"
+        MinWidth="850"
+        MinHeight="550"
+        Background="#FAFAFA"
+        WindowStartupLocation="CenterScreen"
+        Closing="Window_Closing">
 
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 1. Meniul (Sus) - Nivel minim S1 -->
+        <Menu Grid.Row="0"
+              Background="#F5F5F5"
+              Padding="5">
+            <MenuItem Header="_Fișier">
+                <MenuItem Header="_Ieșire"
+                          Click="MeniuIesire_Click"
+                          ToolTip="Închide aplicația curentă" />
+            </MenuItem>
+            <MenuItem Header="_Ajutor"
+                      Foreground="#333333">
+                <MenuItem Header="_Despre"
+                          Click="MeniuDespre_Click" />
+            </MenuItem>
+        </Menu>
+
+        <!-- Banner / Header Vizual -->
+        <Border Grid.Row="1"
+                Background="#880E4F"
+                Padding="12"
+                Margin="0,0,0,5">
+            <TextBlock Text="SALON DE FRUMUSEȚE - ELEGANCE"
+                       Foreground="White"
+                       FontSize="20"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center" />
+        </Border>
+
+        <!-- 2. Zona centrală împărțită (Formular stânga, Listă dreapta) - Nivel minim & mediu S1 -->
+        <Grid Grid.Row="2"
+              Margin="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="360" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Background="#880E4F"
+                    Opacity="0.9"
+                    CornerRadius="6"
+                    Padding="10,6"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Panel.ZIndex="10"
+                    Margin="0,5,15,0">
+                <TextBlock Text="✨ Mod Avansat Activ"
+                           Foreground="White"
+                           FontWeight="Bold"
+                           FontSize="11" />
+            </Border>
+
+            <!-- Zona Formular (Stânga) -->
+            <GroupBox Header="Adăugare / Editare Programare"
+                      Grid.Column="0"
+                      Margin="5">
+                <TextBlock Text="Controalele vor fi adăugate la S2"
+                           Foreground="Gray"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Center" />
+            </GroupBox>
+
+            <!-- GridSplitter (Cerință Nivel Mediu S1) -->
+            <GridSplitter Grid.Column="1"
+                          HorizontalAlignment="Center"
+                          Width="3"
+                          Background="#E0E0E0" />
+
+            <!-- Zona Listă (Dreapta) -->
+            <GroupBox Header="Programări Existente"
+                      Grid.Column="2"
+                      Margin="5">
+                <TextBlock Text="Lista va fi adăugată la S2"
+                           Foreground="Gray"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Center" />
+            </GroupBox>
+        </Grid>
+
+        <!-- 3. Bara de stare (Jos) - Nivel minim S1 -->
+        <StatusBar Grid.Row="3"
+                   Background="#EEEEEE"
+                   Foreground="#666666"
+                   Padding="4,2">
+            <StatusBarItem x:Name="stbStatus"
+                           Content="Gata - Sistem Salon de Frumusețe v0.2 (S1 Layout)" />
+        </StatusBar>
     </Grid>
 </Window>
