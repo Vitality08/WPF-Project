@@ -4,7 +4,7 @@
 **Nr. în catalog (varianta):** 28 · **Tema:** „Salon de frumusețe”
 
 > Înlocuiți titlul cu numele vostru și completați secțiunile de mai jos (vezi Anexa A din fișa de lucru).
-> Depozitul se numește `LucrulIndividual-Nume-Prenume` și se află în organizația PAPP2341.
+> Depozitul se numește `LucrulIndividual-Tataru-Vitalie` și se află în organizația PAPP2341.
 
 ## Descriere
 Descriere în 3–5 propoziții: pentru cine este aplicația și ce problemă rezolvă.
