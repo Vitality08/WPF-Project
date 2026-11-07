@@ -190,7 +190,57 @@ namespace SalonFrumusete
             }
         }
 
-        private void GridViewColumnHeader_Click(object sender, RoutedEventArgs e) { }
+        private GridViewColumnHeader? lastHeaderClicked = null;
+        private ListSortDirection lastDirection = ListSortDirection.Ascending;
+
+        private void GridViewColumnHeader_Click(object sender, RoutedEventArgs e)
+        {
+            if (e.OriginalSource is GridViewColumnHeader headerClicked)
+            {
+                if (headerClicked.Role == GridViewColumnHeaderRole.Padding) return;
+
+                string? propertyName = string.Empty;
+
+                // Identificăm după textul sau binding-ul antetului ce proprietate sortăm
+                if (headerClicked.Column.Header is string headerText)
+                {
+                    propertyName = headerText switch
+                    {
+                        "Client" => "NumeClient",
+                        "Serviciu" => "Serviciu",
+                        "Data și Ora" => "DataOra",
+                        "Durată (min)" => "DurataMinute",
+                        "Preț (MDL)" => "Preț",
+                        "Specialist" => "SpecialistAlocat.Nume",
+                        _ => null
+                    };
+                }
+
+                if (string.IsNullOrEmpty(propertyName)) return;
+
+                ListSortDirection direction;
+                if (headerClicked == lastHeaderClicked)
+                {
+                    direction = lastDirection == ListSortDirection.Ascending ? ListSortDirection.Descending : ListSortDirection.Ascending;
+                }
+                else
+                {
+                    direction = ListSortDirection.Ascending;
+                }
+
+                Sort(propertyName, direction);
+
+                lastHeaderClicked = headerClicked;
+                lastDirection = direction;
+            }
+        }
+
+        private void Sort(string sortBy, ListSortDirection direction)
+        {
+            collectionView.SortDescriptions.Clear();
+            collectionView.SortDescriptions.Add(new SortDescription(sortBy, direction));
+            collectionView.Refresh();
+        }
         private void AdaugaRapida_Executed(object sender, ExecutedRoutedEventArgs e) => txtNumeClient.Focus();
         private void New_Executed(object sender, ExecutedRoutedEventArgs e) => CurataFormularul();
         private void Save_Executed(object sender, ExecutedRoutedEventArgs e) => BtnSalveaza_Click(sender, e);
@@ -200,5 +250,25 @@ namespace SalonFrumusete
         private void MeniuDespre_Click(object sender, RoutedEventArgs e) => new DespreWindow { Owner = this }.ShowDialog();
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e) { }
         private void Window_Closing(object sender, CancelEventArgs e) { }
+
+        private void SchimbaLimba(string caleFisier)
+        {
+                    var dictionary = new ResourceDictionary();
+                dictionary.Source = new Uri(caleFisier, UriKind.Relative);
+
+                // Găsim dicționarul curent și îl înlocuim
+                Application.Current.Resources.MergedDictionaries.Clear();
+            Application.Current.Resources.MergedDictionaries.Add(dictionary);
+        }
+
+        private void MeniuRomana_Click(object sender, RoutedEventArgs e)
+        {
+            SchimbaLimba("Resources_Limbi/Ro.xaml");
+        }
+
+        private void MeniuEngleza_Click(object sender, RoutedEventArgs e)
+        {
+            SchimbaLimba("Resources_Limbi/En.xaml");
+        }
     }
 }

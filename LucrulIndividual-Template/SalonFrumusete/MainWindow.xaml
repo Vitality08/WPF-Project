@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:cmd="clr-namespace:SalonFrumusete.Commands"
-        Title="Salon de Frumusețe - Management Programări"
+        Title="{DynamicResource TitleApp}"
         Height="600"
         Width="900"
         MinWidth="850"
@@ -110,7 +110,6 @@
                     Value="#880E4F" />
         </Style>
 
-        <!-- Cerință Nivel Mediu: ToolTip detaliat la trecerea cu mouse-ul -->
         <DataTemplate x:Key="DetaliiToolTipTemplate">
             <StackPanel Width="200"
                         Margin="5">
@@ -143,9 +142,9 @@
         <Menu Grid.Row="0"
               Background="#F5F5F5"
               Padding="5">
-            <MenuItem Header="_Fișier"
+            <MenuItem Header="{DynamicResource MenuFile}"
                       Foreground="#333333">
-                <MenuItem Header="_Ieșire"
+                <MenuItem Header="{DynamicResource MenuExit}"
                           Click="MeniuIesire_Click" />
             </MenuItem>
             <MenuItem Header="_Editare"
@@ -160,13 +159,21 @@
                 <MenuItem Header="_Reîmprospătați lista"
                           Click="MeniuReprospateaza_Click" />
             </MenuItem>
-            <MenuItem Header="_Ajutor"
+            <MenuItem Header="_Limbă / Language"
                       Foreground="#333333">
-                <MenuItem Header="_Despre"
+                <MenuItem Header="Română"
+                          Click="MeniuRomana_Click" />
+                <MenuItem Header="English"
+                          Click="MeniuEngleza_Click" />
+            </MenuItem>
+            <MenuItem Header="{DynamicResource MenuHelp}"
+                      Foreground="#333333">
+                <MenuItem Header="{DynamicResource MenuAbout}"
                           Click="MeniuDespre_Click" />
             </MenuItem>
         </Menu>
 
+        <!-- Antetul cu logo-ul grafic animat (reintegrat complet) -->
         <Border Grid.Row="1"
                 Background="#880E4F"
                 Padding="12"
@@ -227,8 +234,45 @@
                             </Ellipse.RenderTransform>
                         </Ellipse>
                     </Canvas>
+                    <Viewbox.Triggers>
+                        <EventTrigger RoutedEvent="Viewbox.Loaded">
+                            <BeginStoryboard>
+                                <Storyboard RepeatBehavior="Forever">
+                                    <DoubleAnimation Storyboard.TargetName="PumpPress"
+                                                     Storyboard.TargetProperty="Y"
+                                                     From="0"
+                                                     To="3"
+                                                     Duration="0:0:0.4"
+                                                     AutoReverse="True" />
+                                    <DoubleAnimation Storyboard.TargetName="Mist1"
+                                                     Storyboard.TargetProperty="Opacity"
+                                                     From="0"
+                                                     To="1"
+                                                     Duration="0:0:0.4"
+                                                     AutoReverse="True" />
+                                    <DoubleAnimation Storyboard.TargetName="MistMove1"
+                                                     Storyboard.TargetProperty="X"
+                                                     From="0"
+                                                     To="-12"
+                                                     Duration="0:0:0.8" />
+                                    <DoubleAnimation Storyboard.TargetName="Mist2"
+                                                     Storyboard.TargetProperty="Opacity"
+                                                     From="0"
+                                                     To="0.8"
+                                                     Duration="0:0:0.5"
+                                                     BeginTime="0:0:0.2"
+                                                     AutoReverse="True" />
+                                    <DoubleAnimation Storyboard.TargetName="MistMove2"
+                                                     Storyboard.TargetProperty="X"
+                                                     From="0"
+                                                     To="-15"
+                                                     Duration="0:0:0.9" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                    </Viewbox.Triggers>
                 </Viewbox>
-                <TextBlock Text="SALON DE FRUMUSEȚE - ELEGANCE"
+                <TextBlock Text="{DynamicResource TitleApp}"
                            Foreground="White"
                            FontSize="20"
                            FontWeight="Bold"
@@ -245,12 +289,12 @@
             </Grid.ColumnDefinitions>
 
             <!-- Formular (Stânga) -->
-            <GroupBox Header="Adăugare / Editare Programare"
+            <GroupBox Header="{DynamicResource HeaderForm}"
                       Grid.Column="0"
                       Margin="5">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,5,0,0">
-                        <TextBlock Text="Nume Client:"
+                        <TextBlock Text="{DynamicResource LblClient}"
                                    FontWeight="SemiBold"
                                    Foreground="#424242"
                                    Margin="0,0,0,5" />
@@ -260,7 +304,7 @@
                                  VerticalContentAlignment="Center"
                                  Margin="0,0,0,12" />
 
-                        <TextBlock Text="Serviciu Solicitat:"
+                        <TextBlock Text="{DynamicResource LblService}"
                                    FontWeight="SemiBold"
                                    Foreground="#424242"
                                    Margin="0,0,0,5" />
@@ -274,7 +318,7 @@
                             <ComboBoxItem Content="Machiaj Profesional" />
                         </ComboBox>
 
-                        <TextBlock Text="Data Programării:"
+                        <TextBlock Text="{DynamicResource LblDate}"
                                    FontWeight="SemiBold"
                                    Foreground="#424242"
                                    Margin="0,0,0,5" />
@@ -285,12 +329,13 @@
 
                         <StackPanel Orientation="Horizontal"
                                     Margin="0,0,0,4">
-                            <TextBlock Text="Durată (minute): "
+                            <TextBlock Text="{DynamicResource LblDuration}"
                                        FontWeight="SemiBold"
                                        Foreground="#424242" />
                             <TextBlock Text="{Binding ElementName=sldDurata, Path=Value}"
                                        FontWeight="Bold"
-                                       Foreground="#C2185B" />
+                                       Foreground="#C2185B"
+                                       Margin="5,0,0,0" />
                         </StackPanel>
                         <Slider x:Name="sldDurata"
                                 Minimum="15"
@@ -302,13 +347,12 @@
                                 ToolTip="Selectați durata serviciului" />
 
                         <CheckBox x:Name="chkConfirmata"
-                                  Content="Programare confirmată de client"
+                                  Content="{DynamicResource ChkConfirmed}"
                                   FontWeight="SemiBold"
                                   Foreground="#424242"
                                   Margin="0,0,0,12" />
 
-                        <!-- Cerință Nivel Mediu: Expander pentru organizarea formularului -->
-                        <Expander Header="Observații și Detalii"
+                        <Expander Header="{DynamicResource ExpanderObs}"
                                   Foreground="#880E4F"
                                   FontWeight="SemiBold"
                                   Margin="0,0,0,15">
@@ -322,7 +366,7 @@
                             </StackPanel>
                         </Expander>
 
-                        <Button Content="SALVEAZĂ PROGRAMAREA"
+                        <Button Content="{DynamicResource BtnSave}"
                                 Click="BtnSalveaza_Click"
                                 Style="{StaticResource ModernButtonStyle}"
                                 Height="38"
@@ -337,7 +381,7 @@
                           Background="#E0E0E0" />
 
             <!-- Listă (Dreapta) -->
-            <GroupBox Header="Programări Existente"
+            <GroupBox Header="{DynamicResource HeaderList}"
                       Grid.Column="2"
                       Margin="5">
                 <Grid>
@@ -349,7 +393,7 @@
 
                     <DockPanel Grid.Row="0"
                                Margin="0,0,0,10">
-                        <TextBlock Text="Caută: "
+                        <TextBlock Text="{DynamicResource LblSearch}"
                                    VerticalAlignment="Center"
                                    FontWeight="SemiBold"
                                    Foreground="#424242"
@@ -362,7 +406,7 @@
                                  TextChanged="txtCautare_TextChanged"
                                  Margin="0,0,10,0" />
 
-                        <TextBlock Text="Filtru: "
+                        <TextBlock Text="{DynamicResource LblFilter}"
                                    VerticalAlignment="Center"
                                    FontWeight="SemiBold"
                                    Foreground="#424242"
@@ -386,7 +430,6 @@
                               BorderBrush="#E0E0E0"
                               Margin="0,0,0,10"
                               GridViewColumnHeader.Click="GridViewColumnHeader_Click">
-                        <!-- Cerință Nivel Mediu: ItemContainerStyle pentru ToolTip -->
                         <ListView.ItemContainerStyle>
                             <Style TargetType="ListViewItem">
                                 <Setter Property="ToolTip">
@@ -432,14 +475,14 @@
                     <StackPanel Grid.Row="2"
                                 Orientation="Horizontal"
                                 HorizontalAlignment="Right">
-                        <Button Content="Editează"
+                        <Button Content="{DynamicResource BtnEdit}"
                                 Click="BtnEditeaza_Click"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Width="90"
                                 Height="32"
                                 Margin="0,0,10,0"
                                 ToolTip="Modifică datele programării selectate" />
-                        <Button Content="Șterge"
+                        <Button Content="{DynamicResource BtnDelete}"
                                 Click="BtnSterge_Click"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Width="90"
@@ -458,4 +501,4 @@
                            Content="Gata - Sistem Salon de Frumusețe" />
         </StatusBar>
     </Grid>
-</Window>   
+</Window>
