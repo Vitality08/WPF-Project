@@ -94,6 +94,7 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
+
         <Style TargetType="GroupBox">
             <Setter Property="Background"
                     Value="White" />
@@ -109,6 +110,7 @@
                     Value="#880E4F" />
         </Style>
 
+        <!-- Cerință Nivel Mediu: ToolTip detaliat la trecerea cu mouse-ul -->
         <DataTemplate x:Key="DetaliiToolTipTemplate">
             <StackPanel Width="200"
                         Margin="5">
@@ -225,43 +227,6 @@
                             </Ellipse.RenderTransform>
                         </Ellipse>
                     </Canvas>
-                    <Viewbox.Triggers>
-                        <EventTrigger RoutedEvent="Viewbox.Loaded">
-                            <BeginStoryboard>
-                                <Storyboard RepeatBehavior="Forever">
-                                    <DoubleAnimation Storyboard.TargetName="PumpPress"
-                                                     Storyboard.TargetProperty="Y"
-                                                     From="0"
-                                                     To="3"
-                                                     Duration="0:0:0.4"
-                                                     AutoReverse="True" />
-                                    <DoubleAnimation Storyboard.TargetName="Mist1"
-                                                     Storyboard.TargetProperty="Opacity"
-                                                     From="0"
-                                                     To="1"
-                                                     Duration="0:0:0.4"
-                                                     AutoReverse="True" />
-                                    <DoubleAnimation Storyboard.TargetName="MistMove1"
-                                                     Storyboard.TargetProperty="X"
-                                                     From="0"
-                                                     To="-12"
-                                                     Duration="0:0:0.8" />
-                                    <DoubleAnimation Storyboard.TargetName="Mist2"
-                                                     Storyboard.TargetProperty="Opacity"
-                                                     From="0"
-                                                     To="0.8"
-                                                     Duration="0:0:0.5"
-                                                     BeginTime="0:0:0.2"
-                                                     AutoReverse="True" />
-                                    <DoubleAnimation Storyboard.TargetName="MistMove2"
-                                                     Storyboard.TargetProperty="X"
-                                                     From="0"
-                                                     To="-15"
-                                                     Duration="0:0:0.9" />
-                                </Storyboard>
-                            </BeginStoryboard>
-                        </EventTrigger>
-                    </Viewbox.Triggers>
                 </Viewbox>
                 <TextBlock Text="SALON DE FRUMUSEȚE - ELEGANCE"
                            Foreground="White"
@@ -342,7 +307,20 @@
                                   Foreground="#424242"
                                   Margin="0,0,0,12" />
 
-                      <!-- Expander-->
+                        <!-- Cerință Nivel Mediu: Expander pentru organizarea formularului -->
+                        <Expander Header="Observații și Detalii"
+                                  Foreground="#880E4F"
+                                  FontWeight="SemiBold"
+                                  Margin="0,0,0,15">
+                            <StackPanel Margin="0,5,0,0">
+                                <TextBox x:Name="txtObservatii"
+                                         Height="60"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         Padding="5"
+                                         VerticalContentAlignment="Top" />
+                            </StackPanel>
+                        </Expander>
 
                         <Button Content="SALVEAZĂ PROGRAMAREA"
                                 Click="BtnSalveaza_Click"
@@ -408,7 +386,24 @@
                               BorderBrush="#E0E0E0"
                               Margin="0,0,0,10"
                               GridViewColumnHeader.Click="GridViewColumnHeader_Click">
-                        <!--  <ListView.ItemContainerStyle> -->
+                        <!-- Cerință Nivel Mediu: ItemContainerStyle pentru ToolTip -->
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="ToolTip">
+                                    <Setter.Value>
+                                        <ToolTip Content="{Binding}"
+                                                 ContentTemplate="{StaticResource DetaliiToolTipTemplate}" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListView.ItemContainerStyle>
+
+                        <ListView.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Șterge programarea selectată"
+                                          Click="MenuSterge_Click" />
+                            </ContextMenu>
+                        </ListView.ContextMenu>
 
                         <ListView.View>
                             <GridView>
@@ -437,8 +432,13 @@
                     <StackPanel Grid.Row="2"
                                 Orientation="Horizontal"
                                 HorizontalAlignment="Right">
-                        <!-- Editare -->
-
+                        <Button Content="Editează"
+                                Click="BtnEditeaza_Click"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Width="90"
+                                Height="32"
+                                Margin="0,0,10,0"
+                                ToolTip="Modifică datele programării selectate" />
                         <Button Content="Șterge"
                                 Click="BtnSterge_Click"
                                 Style="{StaticResource SecondaryButtonStyle}"
@@ -458,4 +458,4 @@
                            Content="Gata - Sistem Salon de Frumusețe" />
         </StatusBar>
     </Grid>
-</Window>
+</Window>   

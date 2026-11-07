@@ -12,9 +12,8 @@ namespace SalonFrumusete
 {
     public partial class MainWindow : Window
     {
-        // Colecția cu cel puțin 10 înregistrări de test (Cerință Nivel Minim)
         public ObservableCollection<ProgramareSalon> Programari { get; set; } = new ObservableCollection<ProgramareSalon>();
-        private ProgramareSalon? programareDeEditat = null;
+        private ProgramareSalon? programareDeEditat = null; // Reține elementul aflat în mod de editare
         private ICollectionView collectionView;
 
         public MainWindow()
@@ -22,7 +21,6 @@ namespace SalonFrumusete
             InitializeComponent();
             InitializeazaDateDeTest();
 
-            // Legarea listei prin ItemsSource și configurarea filtrului
             collectionView = CollectionViewSource.GetDefaultView(Programari);
             lstProgramari.ItemsSource = collectionView;
             collectionView.Filter = FiltreazaProgramari;
@@ -45,7 +43,6 @@ namespace SalonFrumusete
             Programari.Add(new ProgramareSalon { Id = 10, NumeClient = "Valeriu Gurschi", Serviciu = "Manichiură / Pedichiură", DataOra = DateTime.Now.AddDays(10), DurataMinute = 60, Pret = 280, SpecialistAlocat = s2, Observatii = "Medicală" });
         }
 
-        // Căutare după text și filtrare prin ComboBox (Cerință Nivel Minim)
         private bool FiltreazaProgramari(object item)
         {
             if (cmbFiltruServiciu == null || txtCautare == null) return true;
@@ -75,7 +72,7 @@ namespace SalonFrumusete
                 collectionView.Refresh();
         }
 
-        // Salvare / Adăugare simplă
+        // Salvare (Adăugare sau Editare)
         private void BtnSalveaza_Click(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtNumeClient.Text))
@@ -88,11 +85,11 @@ namespace SalonFrumusete
             DateTime data = dpDataProgramarii.SelectedDate ?? DateTime.Now;
             int durata = (int)sldDurata.Value;
             bool confirmata = chkConfirmata.IsChecked ?? false;
-     
+            string observatii = txtObservatii.Text;
 
             if (programareDeEditat == null)
             {
-                // DACĂ NU E EDITARE -> Adăugăm element nou
+                // Adăugare element nou
                 var nouaPr = new ProgramareSalon
                 {
                     Id = Programari.Count + 1,
@@ -100,13 +97,29 @@ namespace SalonFrumusete
                     Serviciu = serviciu,
                     DataOra = data,
                     DurataMinute = durata,
-                    Pret = durata * 4, // Corectat aici (șters linia greșită)
+                    Pret = durata * 4,
                     EsteConfirmata = confirmata,
-                    SpecialistAlocat = new Specialist { Id = 1, Nume = "Elena Popescu", Specializare = "Hair Stylist" }
+                    SpecialistAlocat = new Specialist { Id = 1, Nume = "Elena Popescu", Specializare = "Hair Stylist" },
+                    Observatii = observatii
                 };
 
                 Programari.Add(nouaPr);
                 MessageBox.Show("Programare adăugată cu succes!", "Succes", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                // Modificare element existent (Cerință Nivel Mediu)
+                programareDeEditat.NumeClient = txtNumeClient.Text;
+                programareDeEditat.Serviciu = serviciu;
+                programareDeEditat.DataOra = data;
+                programareDeEditat.DurataMinute = durata;
+                programareDeEditat.Pret = durata * 4;
+                programareDeEditat.EsteConfirmata = confirmata;
+                programareDeEditat.Observatii = observatii;
+
+                collectionView.Refresh();
+                MessageBox.Show("Programare modificată cu succes!", "Succes", MessageBoxButton.OK, MessageBoxImage.Information);
+                programareDeEditat = null;
             }
 
             CurataFormularul();
@@ -118,17 +131,58 @@ namespace SalonFrumusete
             cmbServiciu.SelectedIndex = 0;
             dpDataProgramarii.SelectedDate = null;
             sldDurata.Value = 30;
-           
+            chkConfirmata.IsChecked = false;
+            txtObservatii.Clear();
+            programareDeEditat = null;
+        }
+
+        // Încărcarea datelor în formular pentru editare
+        private void BtnEditeaza_Click(object sender, RoutedEventArgs e)
+        {
+            if (lstProgramari.SelectedItem is ProgramareSalon p)
+            {
+                programareDeEditat = p;
+                txtNumeClient.Text = p.NumeClient;
+                dpDataProgramarii.SelectedDate = p.DataOra;
+                sldDurata.Value = p.DurataMinute;
+                chkConfirmata.IsChecked = p.EsteConfirmata;
+                txtObservatii.Text = p.Observatii;
+
+                foreach (ComboBoxItem item in cmbServiciu.Items)
+                {
+                    if (item.Content.ToString() == p.Serviciu)
+                    {
+                        cmbServiciu.SelectedItem = item;
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                MessageBox.Show("Selectați o programare din listă pentru editare!", "Atenție", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
         }
 
         private void BtnSterge_Click(object sender, RoutedEventArgs e) => StergeSelectat();
         private void MenuSterge_Click(object sender, RoutedEventArgs e) => StergeSelectat();
 
+        // Ștergere cu confirmare (Cerință Nivel Mediu)
         private void StergeSelectat()
         {
             if (lstProgramari.SelectedItem is ProgramareSalon p)
             {
-                Programari.Remove(p);
+                var rezultat = MessageBox.Show(
+                    $"Sigur doriți să ștergeți programarea pentru clientul {p.NumeClient}?",
+                    "Confirmare ștergere",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question
+                );
+
+                if (rezultat == MessageBoxResult.Yes)
+                {
+                    Programari.Remove(p);
+                    stbStatus.Content = $"Ștearsă programarea pentru {p.NumeClient}";
+                }
             }
             else
             {
