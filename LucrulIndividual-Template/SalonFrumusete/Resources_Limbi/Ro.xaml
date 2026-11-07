@@ -1,0 +1,40 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=mscorlib">
+
+    <system:String x:Key="TitleApp">Salon de Frumusețe - Management Programări</system:String>
+
+    <system:String x:Key="MenuFile">_Fișier</system:String>
+
+    <system:String x:Key="MenuExit">_Ieșire</system:String>
+
+    <system:String x:Key="MenuHelp">_Ajutor</system:String>
+
+    <system:String x:Key="MenuAbout">_Despre</system:String>
+
+    <system:String x:Key="HeaderForm">Adăugare / Editare Programare</system:String>
+
+    <system:String x:Key="LblClient">Nume Client:</system:String>
+
+    <system:String x:Key="LblService">Serviciu Solicitat:</system:String>
+
+    <system:String x:Key="LblDate">Data Programării:</system:String>
+
+    <system:String x:Key="LblDuration">Durată (minute):</system:String>
+
+    <system:String x:Key="ChkConfirmed">Programare confirmată de client</system:String>
+
+    <system:String x:Key="ExpanderObs">Observații și Detalii</system:String>
+
+    <system:String x:Key="BtnSave">SALVEAZĂ PROGRAMAREA</system:String>
+
+    <system:String x:Key="HeaderList">Programări Existente</system:String>
+
+    <system:String x:Key="LblSearch">Caută:</system:String>
+
+    <system:String x:Key="LblFilter">Filtru Serviciu:</system:String>
+
+    <system:String x:Key="BtnEdit">Editează</system:String>
+
+    <system:String x:Key="BtnDelete">Șterge</system:String>
+</ResourceDictionary> 
