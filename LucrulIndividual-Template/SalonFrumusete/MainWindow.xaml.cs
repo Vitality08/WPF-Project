@@ -1,91 +1,150 @@
-﻿using SalonFrumusete.Views;
+﻿using System;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows;
-using System.IO;
-using System.Text.Json;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Input;
+using SalonFrumusete.Models;
+using SalonFrumusete.Views;
 
 namespace SalonFrumusete
 {
     public partial class MainWindow : Window
     {
-        private string filePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SalonFrumusete_Settings.json");
+        // Colecția cu cel puțin 10 înregistrări de test (Cerință Nivel Minim)
+        public ObservableCollection<ProgramareSalon> Programari { get; set; } = new ObservableCollection<ProgramareSalon>();
+        private ProgramareSalon? programareDeEditat = null;
+        private ICollectionView collectionView;
 
         public MainWindow()
         {
             InitializeComponent();
+            InitializeazaDateDeTest();
 
-            string dataCurenta = DateTime.Now.ToString("dd.MM.yyyy");
-            this.Title = $"Salon de Frumusețe - Management Programări | Astăzi: {dataCurenta}";
-            stbStatus.Content = $"Aplicație - Sistem Salon de Frumusețe | Dată: {dataCurenta}";
+            // Legarea listei prin ItemsSource și configurarea filtrului
+            collectionView = CollectionViewSource.GetDefaultView(Programari);
+            lstProgramari.ItemsSource = collectionView;
+            collectionView.Filter = FiltreazaProgramari;
         }
 
-        private void MeniuDespre_Click(object sender, RoutedEventArgs e)
+        private void InitializeazaDateDeTest()
         {
-            // Deschide fereastra secundară modală (Nivel mediu S1)
-            var fereastraDespre = new DespreWindow();
-            fereastraDespre.Owner = this;
-            fereastraDespre.ShowDialog();
+            var s1 = new Specialist { Id = 1, Nume = "Elena Popescu", Specializare = "Hair Stylist" };
+            var s2 = new Specialist { Id = 2, Nume = "Maria Ionescu", Specializare = "Manichiuristă" };
+
+            Programari.Add(new ProgramareSalon { Id = 1, NumeClient = "Victoria Lungu", Serviciu = "Tuns / Coafat", DataOra = DateTime.Now.AddDays(1), DurataMinute = 45, Pret = 350, SpecialistAlocat = s1, Observatii = "Client fidel" });
+            Programari.Add(new ProgramareSalon { Id = 2, NumeClient = "Dumitru Rusu", Serviciu = "Manichiură / Pedichiură", DataOra = DateTime.Now.AddDays(2), DurataMinute = 60, Pret = 250, SpecialistAlocat = s2, Observatii = "Simplu" });
+            Programari.Add(new ProgramareSalon { Id = 3, NumeClient = "Cristina Ciobanu", Serviciu = "Tratament Facial", DataOra = DateTime.Now.AddDays(3), DurataMinute = 90, Pret = 600, SpecialistAlocat = s1, Observatii = "Ten sensibil" });
+            Programari.Add(new ProgramareSalon { Id = 4, NumeClient = "Ion Creangă", Serviciu = "Machiaj Profesional", DataOra = DateTime.Now.AddDays(4), DurataMinute = 120, Pret = 800, SpecialistAlocat = s2, Observatii = "Eveniment" });
+            Programari.Add(new ProgramareSalon { Id = 5, NumeClient = "Alina Răileanu", Serviciu = "Tuns / Coafat", DataOra = DateTime.Now.AddDays(5), DurataMinute = 60, Pret = 400, SpecialistAlocat = s1, Observatii = "Fără vopsit" });
+            Programari.Add(new ProgramareSalon { Id = 6, NumeClient = "Sergiu Munteanu", Serviciu = "Manichiură / Pedichiură", DataOra = DateTime.Now.AddDays(6), DurataMinute = 50, Pret = 220, SpecialistAlocat = s2, Observatii = "Clasic" });
+            Programari.Add(new ProgramareSalon { Id = 7, NumeClient = "Natalia Codreanu", Serviciu = "Tratament Facial", DataOra = DateTime.Now.AddDays(7), DurataMinute = 75, Pret = 550, SpecialistAlocat = s1, Observatii = "Hidratare" });
+            Programari.Add(new ProgramareSalon { Id = 8, NumeClient = "Radu Călugăru", Serviciu = "Tuns / Coafat", DataOra = DateTime.Now.AddDays(8), DurataMinute = 30, Pret = 200, SpecialistAlocat = s1, Observatii = "Tuns scurt" });
+            Programari.Add(new ProgramareSalon { Id = 9, NumeClient = "Olga Bivol", Serviciu = "Machiaj Profesional", DataOra = DateTime.Now.AddDays(9), DurataMinute = 90, Pret = 750, SpecialistAlocat = s2, Observatii = "De seară" });
+            Programari.Add(new ProgramareSalon { Id = 10, NumeClient = "Valeriu Gurschi", Serviciu = "Manichiură / Pedichiură", DataOra = DateTime.Now.AddDays(10), DurataMinute = 60, Pret = 280, SpecialistAlocat = s2, Observatii = "Medicală" });
         }
 
-        private void MeniuIesire_Click(object sender, RoutedEventArgs e)
+        // Căutare după text și filtrare prin ComboBox (Cerință Nivel Minim)
+        private bool FiltreazaProgramari(object item)
         {
-            this.Close();
-        }
+            if (cmbFiltruServiciu == null || txtCautare == null) return true;
 
-        private void Window_Loaded(object sender, RoutedEventArgs e)
-        {
-            try
+            if (item is ProgramareSalon p)
             {
-                if (File.Exists(filePath))
+                string text = txtCautare.Text?.ToLower() ?? string.Empty;
+                bool matchText = string.IsNullOrEmpty(text) || p.NumeClient.ToLower().Contains(text) || p.Serviciu.ToLower().Contains(text);
+
+                string filtru = (cmbFiltruServiciu.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Toate serviciile";
+                bool matchFiltru = filtru == "Toate serviciile" || p.Serviciu == filtru;
+
+                return matchText && matchFiltru;
+            }
+            return false;
+        }
+
+        private void txtCautare_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (collectionView != null)
+                collectionView.Refresh();
+        }
+
+        private void cmbFiltruServiciu_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (collectionView != null)
+                collectionView.Refresh();
+        }
+
+        // Salvare / Adăugare simplă
+        private void BtnSalveaza_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtNumeClient.Text))
+            {
+                MessageBox.Show("Introduceți numele clientului!", "Atenție", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            string serviciu = (cmbServiciu.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Tuns / Coafat";
+            DateTime data = dpDataProgramarii.SelectedDate ?? DateTime.Now;
+            int durata = (int)sldDurata.Value;
+            bool confirmata = chkConfirmata.IsChecked ?? false;
+     
+
+            if (programareDeEditat == null)
+            {
+                // DACĂ NU E EDITARE -> Adăugăm element nou
+                var nouaPr = new ProgramareSalon
                 {
-                    string json = File.ReadAllText(filePath);
-                    var settings = JsonSerializer.Deserialize<WindowSettings>(json);
-                    if (settings != null)
-                    {
-                        this.Width = settings.Width;
-                        this.Height = settings.Height;
-                        this.Left = settings.Left;
-                        this.Top = settings.Top;
-                    }
-                }
+                    Id = Programari.Count + 1,
+                    NumeClient = txtNumeClient.Text,
+                    Serviciu = serviciu,
+                    DataOra = data,
+                    DurataMinute = durata,
+                    Pret = durata * 4, // Corectat aici (șters linia greșită)
+                    EsteConfirmata = confirmata,
+                    SpecialistAlocat = new Specialist { Id = 1, Nume = "Elena Popescu", Specializare = "Hair Stylist" }
+                };
+
+                Programari.Add(nouaPr);
+                MessageBox.Show("Programare adăugată cu succes!", "Succes", MessageBoxButton.OK, MessageBoxImage.Information);
             }
-            catch
-            {
-               
-            }
+
+            CurataFormularul();
         }
 
-        private void Window_Closing(object sender, CancelEventArgs e)
+        private void CurataFormularul()
         {
-            MessageBoxResult result = MessageBox.Show(
-                "Sigur doriți să părăsiți aplicația?",
-                "Confirmare Ieșire",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
+            txtNumeClient.Clear();
+            cmbServiciu.SelectedIndex = 0;
+            dpDataProgramarii.SelectedDate = null;
+            sldDurata.Value = 30;
+           
+        }
 
-            if (result == MessageBoxResult.No)
+        private void BtnSterge_Click(object sender, RoutedEventArgs e) => StergeSelectat();
+        private void MenuSterge_Click(object sender, RoutedEventArgs e) => StergeSelectat();
+
+        private void StergeSelectat()
+        {
+            if (lstProgramari.SelectedItem is ProgramareSalon p)
             {
-                e.Cancel = true;
+                Programari.Remove(p);
             }
             else
             {
-                try
-                {
-                    var settings = new WindowSettings
-                    {
-                        Width = this.Width,
-                        Height = this.Height,
-                        Left = this.Left,
-                        Top = this.Top
-                    };
-                    string json = JsonSerializer.Serialize(settings);
-                    File.WriteAllText(filePath, json);
-                }
-                catch
-                {
-              
-                }
+                MessageBox.Show("Selectați o înregistrare din listă!", "Atenție", MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
+
+        private void GridViewColumnHeader_Click(object sender, RoutedEventArgs e) { }
+        private void AdaugaRapida_Executed(object sender, ExecutedRoutedEventArgs e) => txtNumeClient.Focus();
+        private void New_Executed(object sender, ExecutedRoutedEventArgs e) => CurataFormularul();
+        private void Save_Executed(object sender, ExecutedRoutedEventArgs e) => BtnSalveaza_Click(sender, e);
+        private void Delete_Executed(object sender, ExecutedRoutedEventArgs e) => StergeSelectat();
+        private void MeniuIesire_Click(object sender, RoutedEventArgs e) => Close();
+        private void MeniuReprospateaza_Click(object sender, RoutedEventArgs e) => collectionView.Refresh();
+        private void MeniuDespre_Click(object sender, RoutedEventArgs e) => new DespreWindow { Owner = this }.ShowDialog();
+        private void Window_PreviewKeyDown(object sender, KeyEventArgs e) { }
+        private void Window_Closing(object sender, CancelEventArgs e) { }
     }
 }

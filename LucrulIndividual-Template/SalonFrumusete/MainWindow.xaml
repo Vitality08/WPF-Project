@@ -1,14 +1,134 @@
 ﻿<Window x:Class="SalonFrumusete.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cmd="clr-namespace:SalonFrumusete.Commands"
         Title="Salon de Frumusețe - Management Programări"
         Height="600"
         Width="900"
         MinWidth="850"
         MinHeight="550"
         Background="#FAFAFA"
+        PreviewKeyDown="Window_PreviewKeyDown"
         WindowStartupLocation="CenterScreen"
         Closing="Window_Closing">
+
+    <Window.CommandBindings>
+        <CommandBinding Command="{x:Static cmd:ComenziSalon.AdaugaProgramareRapida}"
+                        Executed="AdaugaRapida_Executed" />
+        <CommandBinding Command="ApplicationCommands.New"
+                        Executed="New_Executed" />
+        <CommandBinding Command="ApplicationCommands.Save"
+                        Executed="Save_Executed" />
+        <CommandBinding Command="ApplicationCommands.Delete"
+                        Executed="Delete_Executed" />
+    </Window.CommandBindings>
+
+    <Window.Resources>
+        <Style x:Key="ModernButtonStyle"
+               TargetType="Button">
+            <Setter Property="Background"
+                    Value="#C2185B" />
+            <Setter Property="Foreground"
+                    Value="White" />
+            <Setter Property="FontWeight"
+                    Value="Bold" />
+            <Setter Property="BorderThickness"
+                    Value="0" />
+            <Setter Property="Padding"
+                    Value="10,6" />
+            <Setter Property="Cursor"
+                    Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver"
+                         Value="True">
+                    <Setter Property="Background"
+                            Value="#AD1457" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SecondaryButtonStyle"
+               TargetType="Button">
+            <Setter Property="Background"
+                    Value="#E0E0E0" />
+            <Setter Property="Foreground"
+                    Value="#333333" />
+            <Setter Property="FontWeight"
+                    Value="SemiBold" />
+            <Setter Property="BorderThickness"
+                    Value="0" />
+            <Setter Property="Padding"
+                    Value="10,6" />
+            <Setter Property="Cursor"
+                    Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}"
+                                ToolTip="{TemplateBinding ToolTip}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver"
+                         Value="True">
+                    <Setter Property="Background"
+                            Value="#BDBDBD" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="GroupBox">
+            <Setter Property="Background"
+                    Value="White" />
+            <Setter Property="BorderBrush"
+                    Value="#E0E0E0" />
+            <Setter Property="BorderThickness"
+                    Value="1" />
+            <Setter Property="Padding"
+                    Value="12" />
+            <Setter Property="FontWeight"
+                    Value="Bold" />
+            <Setter Property="Foreground"
+                    Value="#880E4F" />
+        </Style>
+
+        <DataTemplate x:Key="DetaliiToolTipTemplate">
+            <StackPanel Width="200"
+                        Margin="5">
+                <TextBlock Text="Detalii Programare"
+                           FontWeight="Bold"
+                           Foreground="#880E4F"
+                           Margin="0,0,0,5" />
+                <Separator Background="#C2185B"
+                           Margin="0,0,0,5" />
+                <TextBlock Text="{Binding NumeClient, StringFormat='Client: {0}'}"
+                           FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Serviciu, StringFormat='Serviciu: {0}'}" />
+                <TextBlock Text="{Binding SpecialistAlocat.Nume, StringFormat='Specialist: {0}'}" />
+                <TextBlock Text="{Binding Observatii, StringFormat='Observații: {0}'}"
+                           FontStyle="Italic"
+                           Foreground="Gray"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
 
     <Grid>
         <Grid.RowDefinitions>
@@ -18,14 +138,25 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- 1. Meniul (Sus) - Nivel minim S1 -->
         <Menu Grid.Row="0"
               Background="#F5F5F5"
               Padding="5">
-            <MenuItem Header="_Fișier">
+            <MenuItem Header="_Fișier"
+                      Foreground="#333333">
                 <MenuItem Header="_Ieșire"
-                          Click="MeniuIesire_Click"
-                          ToolTip="Închide aplicația curentă" />
+                          Click="MeniuIesire_Click" />
+            </MenuItem>
+            <MenuItem Header="_Editare"
+                      Foreground="#333333">
+                <MenuItem Header="_Adaugă Rapid"
+                          Command="{x:Static cmd:ComenziSalon.AdaugaProgramareRapida}" />
+                <MenuItem Header="_Șterge selectat"
+                          Click="MenuSterge_Click" />
+            </MenuItem>
+            <MenuItem Header="_Vizualizare"
+                      Foreground="#333333">
+                <MenuItem Header="_Reîmprospătați lista"
+                          Click="MeniuReprospateaza_Click" />
             </MenuItem>
             <MenuItem Header="_Ajutor"
                       Foreground="#333333">
@@ -34,19 +165,112 @@
             </MenuItem>
         </Menu>
 
-        <!-- Banner / Header Vizual -->
         <Border Grid.Row="1"
                 Background="#880E4F"
                 Padding="12"
                 Margin="0,0,0,5">
-            <TextBlock Text="SALON DE FRUMUSEȚE - ELEGANCE"
-                       Foreground="White"
-                       FontSize="20"
-                       FontWeight="Bold"
-                       HorizontalAlignment="Center" />
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Center">
+                <Viewbox Width="42"
+                         Height="42"
+                         Margin="0,0,15,0">
+                    <Canvas Width="100"
+                            Height="100">
+                        <Rectangle Canvas.Left="30"
+                                   Canvas.Top="45"
+                                   Width="40"
+                                   Height="45"
+                                   RadiusX="6"
+                                   RadiusY="6"
+                                   Fill="#F8BBD0"
+                                   Stroke="#C2185B"
+                                   StrokeThickness="2" />
+                        <Rectangle Canvas.Left="44"
+                                   Canvas.Top="35"
+                                   Width="12"
+                                   Height="10"
+                                   Fill="#C2185B" />
+                        <Path x:Name="PerfumePump"
+                              Data="M42,37 L30,37 A5,5 0 0,0 25,42 L25,44 L42,44 Z"
+                              Fill="#E91E63">
+                            <Path.RenderTransform>
+                                <TranslateTransform x:Name="PumpPress"
+                                                    Y="0" />
+                            </Path.RenderTransform>
+                        </Path>
+                        <Ellipse x:Name="Mist1"
+                                 Canvas.Left="15"
+                                 Canvas.Top="25"
+                                 Width="5"
+                                 Height="5"
+                                 Fill="#F8BBD0"
+                                 Opacity="0">
+                            <Ellipse.RenderTransform>
+                                <TranslateTransform x:Name="MistMove1"
+                                                    X="0"
+                                                    Y="0" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                        <Ellipse x:Name="Mist2"
+                                 Canvas.Left="10"
+                                 Canvas.Top="18"
+                                 Width="7"
+                                 Height="7"
+                                 Fill="#FFF"
+                                 Opacity="0">
+                            <Ellipse.RenderTransform>
+                                <TranslateTransform x:Name="MistMove2"
+                                                    X="0"
+                                                    Y="0" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                    </Canvas>
+                    <Viewbox.Triggers>
+                        <EventTrigger RoutedEvent="Viewbox.Loaded">
+                            <BeginStoryboard>
+                                <Storyboard RepeatBehavior="Forever">
+                                    <DoubleAnimation Storyboard.TargetName="PumpPress"
+                                                     Storyboard.TargetProperty="Y"
+                                                     From="0"
+                                                     To="3"
+                                                     Duration="0:0:0.4"
+                                                     AutoReverse="True" />
+                                    <DoubleAnimation Storyboard.TargetName="Mist1"
+                                                     Storyboard.TargetProperty="Opacity"
+                                                     From="0"
+                                                     To="1"
+                                                     Duration="0:0:0.4"
+                                                     AutoReverse="True" />
+                                    <DoubleAnimation Storyboard.TargetName="MistMove1"
+                                                     Storyboard.TargetProperty="X"
+                                                     From="0"
+                                                     To="-12"
+                                                     Duration="0:0:0.8" />
+                                    <DoubleAnimation Storyboard.TargetName="Mist2"
+                                                     Storyboard.TargetProperty="Opacity"
+                                                     From="0"
+                                                     To="0.8"
+                                                     Duration="0:0:0.5"
+                                                     BeginTime="0:0:0.2"
+                                                     AutoReverse="True" />
+                                    <DoubleAnimation Storyboard.TargetName="MistMove2"
+                                                     Storyboard.TargetProperty="X"
+                                                     From="0"
+                                                     To="-15"
+                                                     Duration="0:0:0.9" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                    </Viewbox.Triggers>
+                </Viewbox>
+                <TextBlock Text="SALON DE FRUMUSEȚE - ELEGANCE"
+                           Foreground="White"
+                           FontSize="20"
+                           FontWeight="Bold"
+                           VerticalAlignment="Center" />
+            </StackPanel>
         </Border>
 
-        <!-- 2. Zona centrală împărțită (Formular stânga, Listă dreapta) - Nivel minim & mediu S1 -->
         <Grid Grid.Row="2"
               Margin="10">
             <Grid.ColumnDefinitions>
@@ -55,54 +279,183 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Border Background="#880E4F"
-                    Opacity="0.9"
-                    CornerRadius="6"
-                    Padding="10,6"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Top"
-                    Panel.ZIndex="10"
-                    Margin="0,5,15,0">
-                <TextBlock Text="✨ Mod Avansat Activ"
-                           Foreground="White"
-                           FontWeight="Bold"
-                           FontSize="11" />
-            </Border>
-
-            <!-- Zona Formular (Stânga) -->
+            <!-- Formular (Stânga) -->
             <GroupBox Header="Adăugare / Editare Programare"
                       Grid.Column="0"
                       Margin="5">
-                <TextBlock Text="Controalele vor fi adăugate la S2"
-                           Foreground="Gray"
-                           VerticalAlignment="Center"
-                           HorizontalAlignment="Center" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,5,0,0">
+                        <TextBlock Text="Nume Client:"
+                                   FontWeight="SemiBold"
+                                   Foreground="#424242"
+                                   Margin="0,0,0,5" />
+                        <TextBox x:Name="txtNumeClient"
+                                 Height="30"
+                                 Padding="5,3"
+                                 VerticalContentAlignment="Center"
+                                 Margin="0,0,0,12" />
+
+                        <TextBlock Text="Serviciu Solicitat:"
+                                   FontWeight="SemiBold"
+                                   Foreground="#424242"
+                                   Margin="0,0,0,5" />
+                        <ComboBox x:Name="cmbServiciu"
+                                  Height="30"
+                                  VerticalContentAlignment="Center"
+                                  Margin="0,0,0,12">
+                            <ComboBoxItem Content="Tuns / Coafat" />
+                            <ComboBoxItem Content="Manichiură / Pedichiură" />
+                            <ComboBoxItem Content="Tratament Facial" />
+                            <ComboBoxItem Content="Machiaj Profesional" />
+                        </ComboBox>
+
+                        <TextBlock Text="Data Programării:"
+                                   FontWeight="SemiBold"
+                                   Foreground="#424242"
+                                   Margin="0,0,0,5" />
+                        <DatePicker x:Name="dpDataProgramarii"
+                                    Height="30"
+                                    VerticalContentAlignment="Center"
+                                    Margin="0,0,0,12" />
+
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="0,0,0,4">
+                            <TextBlock Text="Durată (minute): "
+                                       FontWeight="SemiBold"
+                                       Foreground="#424242" />
+                            <TextBlock Text="{Binding ElementName=sldDurata, Path=Value}"
+                                       FontWeight="Bold"
+                                       Foreground="#C2185B" />
+                        </StackPanel>
+                        <Slider x:Name="sldDurata"
+                                Minimum="15"
+                                Maximum="180"
+                                TickFrequency="15"
+                                IsSnapToTickEnabled="True"
+                                Value="30"
+                                Margin="0,0,0,15"
+                                ToolTip="Selectați durata serviciului" />
+
+                        <CheckBox x:Name="chkConfirmata"
+                                  Content="Programare confirmată de client"
+                                  FontWeight="SemiBold"
+                                  Foreground="#424242"
+                                  Margin="0,0,0,12" />
+
+                      <!-- Expander-->
+
+                        <Button Content="SALVEAZĂ PROGRAMAREA"
+                                Click="BtnSalveaza_Click"
+                                Style="{StaticResource ModernButtonStyle}"
+                                Height="38"
+                                ToolTip="Click pentru a salva sau a actualiza programarea curentă" />
+                    </StackPanel>
+                </ScrollViewer>
             </GroupBox>
 
-            <!-- GridSplitter (Cerință Nivel Mediu S1) -->
             <GridSplitter Grid.Column="1"
                           HorizontalAlignment="Center"
                           Width="3"
                           Background="#E0E0E0" />
 
-            <!-- Zona Listă (Dreapta) -->
+            <!-- Listă (Dreapta) -->
             <GroupBox Header="Programări Existente"
                       Grid.Column="2"
                       Margin="5">
-                <TextBlock Text="Lista va fi adăugată la S2"
-                           Foreground="Gray"
-                           VerticalAlignment="Center"
-                           HorizontalAlignment="Center" />
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0"
+                               Margin="0,0,0,10">
+                        <TextBlock Text="Caută: "
+                                   VerticalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   Foreground="#424242"
+                                   Margin="0,0,5,0" />
+                        <TextBox x:Name="txtCautare"
+                                 Height="30"
+                                 Padding="5,3"
+                                 Width="140"
+                                 VerticalContentAlignment="Center"
+                                 TextChanged="txtCautare_TextChanged"
+                                 Margin="0,0,10,0" />
+
+                        <TextBlock Text="Filtru: "
+                                   VerticalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   Foreground="#424242"
+                                   Margin="0,0,5,0" />
+                        <ComboBox x:Name="cmbFiltruServiciu"
+                                  Height="30"
+                                  Width="150"
+                                  VerticalContentAlignment="Center"
+                                  SelectionChanged="cmbFiltruServiciu_SelectionChanged">
+                            <ComboBoxItem Content="Toate serviciile"
+                                          IsSelected="True" />
+                            <ComboBoxItem Content="Tuns / Coafat" />
+                            <ComboBoxItem Content="Manichiură / Pedichiură" />
+                            <ComboBoxItem Content="Tratament Facial" />
+                            <ComboBoxItem Content="Machiaj Profesional" />
+                        </ComboBox>
+                    </DockPanel>
+
+                    <ListView x:Name="lstProgramari"
+                              Grid.Row="1"
+                              BorderBrush="#E0E0E0"
+                              Margin="0,0,0,10"
+                              GridViewColumnHeader.Click="GridViewColumnHeader_Click">
+                        <!--  <ListView.ItemContainerStyle> -->
+
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Client"
+                                                DisplayMemberBinding="{Binding NumeClient}"
+                                                Width="120" />
+                                <GridViewColumn Header="Serviciu"
+                                                DisplayMemberBinding="{Binding Serviciu}"
+                                                Width="130" />
+                                <GridViewColumn Header="Data și Ora"
+                                                DisplayMemberBinding="{Binding DataOra, StringFormat={}{0:dd.MM.yyyy HH:mm}}"
+                                                Width="115" />
+                                <GridViewColumn Header="Durată (min)"
+                                                DisplayMemberBinding="{Binding DurataMinute}"
+                                                Width="80" />
+                                <GridViewColumn Header="Preț (MDL)"
+                                                DisplayMemberBinding="{Binding Pret}"
+                                                Width="75" />
+                                <GridViewColumn Header="Specialist"
+                                                DisplayMemberBinding="{Binding SpecialistAlocat.Nume}"
+                                                Width="100" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+
+                    <StackPanel Grid.Row="2"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Right">
+                        <!-- Editare -->
+
+                        <Button Content="Șterge"
+                                Click="BtnSterge_Click"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Width="90"
+                                Height="32"
+                                ToolTip="Șterge programarea selectată din sistem" />
+                    </StackPanel>
+                </Grid>
             </GroupBox>
         </Grid>
 
-        <!-- 3. Bara de stare (Jos) - Nivel minim S1 -->
         <StatusBar Grid.Row="3"
                    Background="#EEEEEE"
                    Foreground="#666666"
                    Padding="4,2">
             <StatusBarItem x:Name="stbStatus"
-                           Content="Gata - Sistem Salon de Frumusețe v0.2 (S1 Layout)" />
+                           Content="Gata - Sistem Salon de Frumusețe" />
         </StatusBar>
     </Grid>
 </Window>
