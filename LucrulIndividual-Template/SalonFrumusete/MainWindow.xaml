@@ -12,6 +12,16 @@
         PreviewKeyDown="Window_PreviewKeyDown"
         WindowStartupLocation="CenterScreen"
         Closing="Window_Closing">
+    <Window.InputBindings>
+        <!-- Scurtătură suplimentară Ctrl+N pentru o acțiune nouă -->
+        <KeyBinding Command="ApplicationCommands.New"
+                    Key="N"
+                    Modifiers="Control" />
+        <!-- Scurtătură suplimentară Ctrl+S pentru salvare -->
+        <KeyBinding Command="ApplicationCommands.Save"
+                    Key="S"
+                    Modifiers="Control" />
+    </Window.InputBindings>
 
     <Window.CommandBindings>
         <CommandBinding Command="{x:Static cmd:ComenziSalon.AdaugaProgramareRapida}"
@@ -316,6 +326,7 @@
                                  Height="30"
                                  Padding="5,3"
                                  VerticalContentAlignment="Center"
+                                 ctrl:AttachedProperties.HighlightBackground="#FFF8E1"
                                  Margin="0,0,0,12" />
 
                         <TextBlock Text="{DynamicResource LblService}"

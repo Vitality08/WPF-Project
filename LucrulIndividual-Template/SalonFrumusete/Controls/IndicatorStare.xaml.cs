@@ -8,7 +8,7 @@ namespace SalonFrumusete.Controls
         public static readonly DependencyProperty NivelProperty =
             DependencyProperty.Register(
                 nameof(Nivel), typeof(int), typeof(IndicatorStare),
-                new PropertyMetadata(0, OnNivelChanged));
+                new PropertyMetadata(0, new PropertyChangedCallback(OnNivelChanged)));
 
         public int Nivel
         {
@@ -24,7 +24,13 @@ namespace SalonFrumusete.Controls
         private static void OnNivelChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = (IndicatorStare)d;
-            control.txtNivel.Text = $"{e.NewValue}% activ";
+            int valoareNoua = (int)e.NewValue; // Corectat: valoareNoua fără spațiu
+
+            // Asigură-te că în xaml ai un control cu x:Name="txtNivel" sau adaptează după elementul tău
+            if (control.txtNivel != null)
+            {
+                control.txtNivel.Text = $"{valoareNoua}% activ";
+            }
         }
     }
 }
