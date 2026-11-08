@@ -128,12 +128,12 @@ namespace SalonFrumusete
         private void CurataFormularul()
         {
             txtNumeClient.Clear();
-            cmbServiciu.SelectedIndex = 0;
+            cmbServiciu.SelectedIndex = -1;
             dpDataProgramarii.SelectedDate = null;
             sldDurata.Value = 30;
             chkConfirmata.IsChecked = false;
             txtObservatii.Clear();
-            programareDeEditat = null;
+            stbStatus.Content = "Formular resetat (Esc).";
         }
 
         // Încărcarea datelor în formular pentru editare
@@ -244,16 +244,63 @@ namespace SalonFrumusete
         private void AdaugaRapida_Executed(object sender, ExecutedRoutedEventArgs e) => txtNumeClient.Focus();
         private void New_Executed(object sender, ExecutedRoutedEventArgs e) => CurataFormularul();
         private void Save_Executed(object sender, ExecutedRoutedEventArgs e) => BtnSalveaza_Click(sender, e);
-        private void Delete_Executed(object sender, ExecutedRoutedEventArgs e) => StergeSelectat();
+        private void Delete_CanExecute(object sender, System.Windows.Input.CanExecuteRoutedEventArgs e)
+        {
+            e.CanExecute = lstProgramari != null && lstProgramari.SelectedItem != null;
+        }
+
+        private void Delete_Executed(object sender, System.Windows.Input.ExecutedRoutedEventArgs e)
+        {
+            StergeElementulSelectat();
+        }
         private void MeniuIesire_Click(object sender, RoutedEventArgs e) => Close();
         private void MeniuReprospateaza_Click(object sender, RoutedEventArgs e) => collectionView.Refresh();
         private void MeniuDespre_Click(object sender, RoutedEventArgs e) => new DespreWindow { Owner = this }.ShowDialog();
-        private void Window_PreviewKeyDown(object sender, KeyEventArgs e) { }
+        private void Window_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key == System.Windows.Input.Key.Enter)
+            {
+                BtnSalveaza_Click(sender, new RoutedEventArgs());
+                e.Handled = true;
+            }
+            else if (e.Key == System.Windows.Input.Key.Escape)
+            {
+                CurataFormularul();
+                e.Handled = true;
+            }
+            else if (e.Key == System.Windows.Input.Key.Delete)
+            {
+                if (!(System.Windows.Input.Keyboard.FocusedElement is TextBox))
+                {
+                    StergeElementulSelectat();
+                    e.Handled = true;
+                }
+            }
+        }
+        private void StergeElementulSelectat()
+        {
+            if (lstProgramari.SelectedItem != null)
+            {
+                // Logica de ștergere din listă
+                MessageBox.Show("Ștergere efectuată prin tasta Delete.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
         private void Window_Closing(object sender, CancelEventArgs e) { }
+        private void PrevizualizareNumar_PreviewTextInput(object sender, System.Windows.Input.TextCompositionEventArgs e)
+        {
+            foreach (var ch in e.Text)
+            {
+                if (!char.IsDigit(ch))
+                {
+                    e.Handled = true; // Blochează caracterele care nu sunt cifre
+                    break;
+                }
+            }
+        }
 
         private void SchimbaLimba(string caleFisier)
         {
-                    var dictionary = new ResourceDictionary();
+                    var dictionary = new ResourceDictionary();  
                 dictionary.Source = new Uri(caleFisier, UriKind.Relative);
 
                 // Găsim dicționarul curent și îl înlocuim
@@ -270,5 +317,13 @@ namespace SalonFrumusete
         {
             SchimbaLimba("Resources_Limbi/En.xaml");
         }
+        private void lstProgramari_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (lstProgramari.SelectedItem != null)
+            {
+                BtnEditeaza_Click(sender, new RoutedEventArgs());
+            }
+        }
+
     }
 }

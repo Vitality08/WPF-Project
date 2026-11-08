@@ -1,0 +1,20 @@
+﻿<UserControl x:Class="SalonFrumusete.Controls.IndicatorStare"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="userControlRoot">
+    <Border Background="#FCE4EC"
+            BorderBrush="#C2185B"
+            BorderThickness="1"
+            CornerRadius="4"
+            Padding="8,4">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="Stare Salon: "
+                       FontWeight="Bold"
+                       Foreground="#880E4F" />
+            <TextBlock x:Name="txtNivel"
+                       Text="0%"
+                       FontWeight="SemiBold"
+                       Foreground="#C2185B" />
+        </StackPanel>
+    </Border>
+</UserControl>
