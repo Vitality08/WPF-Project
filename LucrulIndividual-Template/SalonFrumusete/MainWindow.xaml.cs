@@ -258,6 +258,8 @@ namespace SalonFrumusete
         private void MeniuDespre_Click(object sender, RoutedEventArgs e) => new DespreWindow { Owner = this }.ShowDialog();
         private void Window_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
         {
+            System.Diagnostics.Debug.WriteLine($"[TUNNELING] Tasta apăsată: {e.Key}");
+
             if (e.Key == System.Windows.Input.Key.Enter)
             {
                 BtnSalveaza_Click(sender, new RoutedEventArgs());
@@ -277,6 +279,12 @@ namespace SalonFrumusete
                 }
             }
         }
+
+        private void Window_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            System.Diagnostics.Debug.WriteLine($"[BUBBLING] Tasta procesată: {e.Key}");
+        }
+
         private void StergeElementulSelectat()
         {
             if (lstProgramari.SelectedItem != null)

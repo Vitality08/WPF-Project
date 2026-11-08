@@ -6,9 +6,10 @@ namespace SalonFrumusete.Controls
     public partial class IndicatorStare : UserControl
     {
         public static readonly DependencyProperty NivelProperty =
-            DependencyProperty.Register(
-                nameof(Nivel), typeof(int), typeof(IndicatorStare),
-                new PropertyMetadata(0, new PropertyChangedCallback(OnNivelChanged)));
+        DependencyProperty.Register(
+            nameof(Nivel), typeof(int), typeof(IndicatorStare),
+            new PropertyMetadata(0, new PropertyChangedCallback(OnNivelChanged)),
+            new ValidateValueCallback(ValidateNivel));
 
         public int Nivel
         {
@@ -31,6 +32,11 @@ namespace SalonFrumusete.Controls
             {
                 control.txtNivel.Text = $"{valoareNoua}% activ";
             }
+        }
+        private static bool ValidateNivel(object value)
+        {
+            int val = (int)value;
+            return val >= 0 && val <= 100;
         }
     }
 }
