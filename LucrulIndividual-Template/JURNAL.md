@@ -1,47 +1,43 @@
-# Jurnal de lucru — Tataru Vitalie, varianta nr. 28
+# Jurnal de lucru — Tataru Vitalie, proiectul SalonFrumusete
 
 ## Sesiuni de lucru
 | Data | Ore | Etapa | Ce am realizat | Dificultăți și rezolvare | Surse/IA |
 |------|-----|-------|----------------|--------------------------|----------|
-| 06.11 | 1,5 | S0    | Creare repo și proiect WPF | Structurare corectă în repo | Documentație |
-| 06.11 | 2,5 | S1    | Implementare layout complet, meniu, GridSplitter, fereastra Despre modală și salvarea poziției ferestrei în JSON (Nivel Avansat) | Gestionarea setărilor avansate pentru dimensiunea ferestrei; rezolvat prin utilizarea unei clase de configurare serializată în JSON | Documentație / Asistent IA |
-| 15.10 | 2,0 | S2    | Implementare model de date `ProgramareSalon`, legarea datelor (Data Binding), colecție `ObservableCollection`, filtrare dinamică cu `CollectionView` și validare câmpuri | Sincronizarea filtrelor din ComboBox cu căutarea în timp real din TextBox; rezolvat prin utilizarea `CollectionViewSource` și metoda de filtrare personalizată | Documentație / Asistent IA |
-| 08.11 | 3,0 | S3    | Creare comenzi personalizate `RoutedUICommand`, `CommandBinding` și `InputBinding` (shortcut-uri `Ctrl+N`, `Ctrl+S`), proprietăți de dependență cu `PropertyChangedCallback` și `ValidateValueCallback`, proprietate atașată custom `HighlightBackground` și demonstrare Tunneling/Bubbling | Gestionarea fazelor de propagare a tastelor (Tunneling vs Bubbling) în evenimentul `PreviewKeyDown` și `KeyDown`; rezolvat prin logare în `Debug.WriteLine` și gestionarea proprietății `e.Handled` | Documentație / Asistent IA |
+| 06.11 | 2,5 | S0–S1 | Depozit, proiect WPF .NET 9, structura layout-ului, meniu, bară de stare, `DespreWindow` | Alinierea containerelor la redimensionare și respectarea dimensiunilor minime | Visual Studio, docs MS |
+| 07.11 | 2,5 | S2 | Clasele `ProgramareSalon` și `Specialist`, `ListView`, căutare, filtrare, sortare, dicționare `Ro`/`En` | Potrivirea numelui proprietății `Pret` la sortare și păstrarea dicționarelor la schimbarea limbii | Visual Studio, docs MS |
+| 08.11 | 3,0 | S3 | `IndicatorStare` (`DependencyProperty` + callback + validare), `AttachedProperties`, comenzi și scurtături, `PreviewKeyDown`/`KeyDown` | Unificarea ștergerii prin `ApplicationCommands.Delete` și evitarea blocării tastelor în câmpurile de text | Visual Studio, asistent IA |
+| 29.11 | 3,0 | S4 | Logo vectorial (`Path`/`Ellipse`), `TransformGroup`, `DoubleAnimationUsingKeyFrames`, `Viewport3D`, `WindowSettings`, capturi și documentație Etapa I | Configurarea centrului de rotație/scalare, sincronizarea specialistului/prețului și alinierea căilor capturilor | Visual Studio, asistent IA |
 
-## Reflecția etapei S1
-- **Realizat:** Am creat interfața principală cu structură pe rânduri și coloane în Grid, am adăugat meniul, bara de stare, GridSplitter-ul între formular și listă, fereastra secundară „Despre” deschisă cu ShowDialog, confirmarea la închidere și persistarea poziției și dimensiunii ferestrei la repornire.
-- **Cea mai grea problemă:** Configurarea corectă a salvării coordonatelor ferestrei la închidere și restaurarea lor la lansare fără erori de compilare.
-- **Ce am înțeles nou:** Modul în care se gestionează evenimentele de închidere ale ferestrei (`Closing`) și cum se utilizează serializarea JSON pentru stocarea stării aplicației.
-- **Ce aș face diferit:** Aș structura fișierele de configurare și clasele ajutătoare încă de la începutul etapei.
+## Reflecția etapei S4
+- **Ce am realizat din nivelurile minim / mediu / avansat:**
+  - *Minim:* logo vectorial desenat cu `Path` și `Ellipse` (fără imagini raster), transformări (`ScaleTransform`, `RotateTransform`) și animații la încărcare.
+  - *Mediu:* `TransformGroup` și animație cu cadre cheie (`DoubleAnimationUsingKeyFrames` cu `EasingDoubleKeyFrame` și `SplineDoubleKeyFrame`) declanșată prin `EventTrigger` la `Loaded`.
+  - *Avansat:* scenă `Viewport3D` animată în `DespreWindow` (`PerspectiveCamera`, `AmbientLight` + `DirectionalLight`, `MeshGeometry3D` și `DoubleAnimation` pe `AxisAngleRotation3D.Angle`).
 
-## Reflecția etapei S2
-- **Realizat:** Am definit modelul de date `ProgramareSalon` și structurile asociate, am configurat mecanismul de Data Binding între controalele din formular și obiecte, am implementat o listă bazată pe `ObservableCollection` și am adăugat filtrare dinamică în timp real folosind `CollectionView`.
-- **Cea mai grea problemă:** Configurările legate de `CollectionView` și menținerea sincronizată a filtrelor multiple (căutare text și selecție din ComboBox).
-- **Ce am înțeles nou:** Modul în care WPF gestionează vizualizarea, filtrarea și sortarea colecțiilor prin intermediul claselor de tip view.
-- **Ce aș face diferit:** Aș implementa interfața `INotifyPropertyChanged` direct în modele într-un mod și mai structurat pentru a evita orice blocaj la actualizarea datelor.
+### Demonstrare Tunneling → Bubbling (S3)
+![Demonstrare Tunneling și Bubbling în Output](SalonFrumusete/Capturi/etapa1-tunneling-bubbling.png)
 
-## Reflecția etapei S3
-- **Realizat:** Am integrat arhitectura avansată de comenzi în WPF folosind `RoutedUICommand`, `CommandBinding` și `InputBinding`, am creat un control personalizat cu proprietăți de dependență, callback-uri și validare (`ValidateValueCallback`), am adăugat o proprietate atașată proprie pentru efecte vizuale și am demonstrat fazele de Tunneling și Bubbling pentru evenimente.
-- **Cea mai grea problemă:** Înțelegerea și configurarea corectă a ordinii de propagare a evenimentelor de tastatură și maparea comenzilor personalizate în XAML și code-behind.
-- **Ce am înțeles nou:** Puterea sistemului de comenzi nativ din WPF și utilitatea proprietăților atașate/de dependență în crearea de controale reutilizabile și robuste.
-- **Ce aș face diferit:** Aș proiecta controlul personalizat de la început cu toate regulile de validare integrate din faza de design.
+- **Care a fost cea mai dificilă problemă și cum am rezolvat-o:**
+  - Coordonarea rutării tastaturii (`PreviewKeyDown` / `KeyDown`) cu `CommandBinding` pentru `Delete` și `Enter` fără a afecta câmpurile multi-linie sau textele editabile; am rezolvat unificând logica de ștergere într-o singură metodă (`StergeSelectat`) și verificând elementul focalizat înainte de a marca `e.Handled = true`.
+- **Ce concept nou am înțeles și unde anume l-am aplicat în proiect:**
+  - Am înțeles cum funcționează proprietățile de dependență și atașate (`DependencyProperty.Register` / `RegisterAttached` cu `PropertyChangedCallback` și `ValidateValueCallback`) în `IndicatorStare` și `AttachedProperties`, precum și transformările/animațiile XAML (`TransformGroup`, `DoubleAnimationUsingKeyFrames`, `Viewport3D`) în `MainWindow` și `DespreWindow`.
+- **Ce aș face diferit dacă aș relua etapa:**
+  - Aș verifica din timp denumirile exacte ale proprietăților folosite la sortare/binding și aș face commit-uri mai dese pe măsură ce testez fiecare funcționalitate nouă.
 
 ## Declarație privind utilizarea IA
 | Data | Instrument | Pentru ce | Ce am modificat eu |
 |------|------------|-----------|--------------------|
-| 06.11 | Asistent IA | Generare schelet XAML pentru layout, structurare fereastră Despre și cod pentru salvarea poziției ferestrei în JSON | Am adaptat controalele la cerințele proiectului, am integrat codul în fișiere și am testat funcționalitatea |
-| 15.10 | Asistent IA | Structurarea claselor de date pentru S2 și configurarea logicii de filtrare în `CollectionView` | Am adaptat proprietățile la modelul entităților din salonul de frumusețe și am testat interfața |
-| 08.11 | Asistent IA | Generarea structurii pentru proprietăți de dependență, `ValidateValueCallback` și definirea comenzilor `RoutedUICommand` | Am integrat codul în clasele proiectului, am adaptat logica de validare pentru intervalul 0-100 și am verificat fluxul în fereastra de Output |
-
+| 08.11 | Asistent IA | Clarificări pentru `DependencyProperty`, `AttachedProperties`, comenzi și rutarea evenimentelor | Am integrat și adaptat codul în proiectul WPF .NET 9 și am testat comportamentul la tastatură și mouse |
+| 29.11 | Asistent IA | Verificarea cerințelor Etapei I, depanare (`Delete`, sortare, comenzi, `WindowSettings`), structură XAML pentru `DespreWindow` (`TransformGroup`, `DoubleAnimationUsingKeyFrames`, `Viewport3D`) și redactare documentație | Am integrat și adaptat codul în proiectul WPF .NET 9, am verificat compilarea și am ajustat textele/capturile conform aplicației mele |
 
 ## Fișa de autoevaluare
-| Etapa | Tag creat la | Nr. commit-uri / zile | Nivel atins | Autoevaluare (1–5) | De exersat |
-|-------|--------------|-----------------------|-------------|--------------------|------------|
-| S0 | v0.1-setup | 1 / 1 zi | Minim | 5 | - |
-| S1 | v0.2-layout | 4 / 2 zile | Avansat | 5 | Persistență date |
-| S2 | v0.3-binding | 3 / 2 zile | Avansat | 5 | CollectionView avansat |
-| S3 | v0.4-comenzi | 3 / 2 zile | Avansat | 5 | Comenzi și Routed Events |
-| S4 | | | | | |
+| Etapa | Tag creat la | Nr. commit-uri / zile | Nivel atins | Autoevaluare (1–5) | Ce trebuie să mai exersez |
+|-------|--------------|----------------------|-------------|---------------------|---------------------------|
+| S0 | v0.1-start (06.11.2026) | [ex: 2 / 1] | Med | 4 | Organizarea inițială a depozitului și verificarea regulilor de ignorare |
+| S1 | v0.2-layout (06.11.2026) | [ex: 4 / 1] | Av | 4 | Dimensionarea adaptivă și salvarea/restaurarea curată a ferestrei |
+| S2 | v0.3-controale (07.11.2026) | [ex: 4 / 1] | Av | 4 | Sincronizarea completă a dicționarelor de limbă pe toate elementele |
+| S3 | v0.4-comenzi (08.11.2026) | [ex: 4 / 1] | Av | 4 | Stăpânirea comenzilor, `CanExecute` și rutării evenimentelor la susținere |
+| S4 | v0.5-etapa1 (29.11.2026) | [ex: 4 / 1] | Av | 4 | Explicarea clară a codului și modificarea rapidă la susținere |
 | S5 | | | | | |
 | S6 | | | | | |
 | S7 | | | | | |
