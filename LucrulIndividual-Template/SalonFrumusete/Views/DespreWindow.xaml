@@ -7,87 +7,94 @@
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
         Background="#FAFAFA">
-
     <Window.Triggers>
         <EventTrigger RoutedEvent="Loaded">
             <BeginStoryboard>
                 <Storyboard>
-
-                    <DoubleAnimation Storyboard.TargetName="LogoTransform"
+                    <DoubleAnimation Storyboard.TargetName="LogoScaleTransform"
                                      Storyboard.TargetProperty="ScaleX"
                                      From="0.75"
                                      To="1"
-                                     Duration="0:0:2.5" />
-
-                    <DoubleAnimation Storyboard.TargetName="LogoTransform"
+                                     Duration="0:0:1.2" />
+                    <DoubleAnimation Storyboard.TargetName="LogoScaleTransform"
                                      Storyboard.TargetProperty="ScaleY"
                                      From="0.75"
                                      To="1"
-                                     Duration="0:0:2.5" />
-
+                                     Duration="0:0:1.2" />
                     <DoubleAnimation Storyboard.TargetName="LogoView"
                                      Storyboard.TargetProperty="Opacity"
                                      From="0"
                                      To="1"
-                                     Duration="0:0:3" />
-
+                                     Duration="0:0:1.2" />
+                    <!-- Animație cu cadre cheie (DoubleAnimationUsingKeyFrames) pe rotația din TransformGroup -->
+                    <DoubleAnimationUsingKeyFrames Storyboard.TargetName="LogoCircleRotateTransform"
+                                                   Storyboard.TargetProperty="Angle"
+                                                   RepeatBehavior="Forever">
+                        <EasingDoubleKeyFrame KeyTime="0:0:0"
+                                              Value="0" />
+                        <SplineDoubleKeyFrame KeyTime="0:0:2"
+                                              Value="12"
+                                              KeySpline="0.25,0.1,0.25,1" />
+                        <SplineDoubleKeyFrame KeyTime="0:0:4"
+                                              Value="-12"
+                                              KeySpline="0.25,0.1,0.25,1" />
+                        <EasingDoubleKeyFrame KeyTime="0:0:6"
+                                              Value="0" />
+                    </DoubleAnimationUsingKeyFrames>
                 </Storyboard>
             </BeginStoryboard>
         </EventTrigger>
     </Window.Triggers>
-
     <Grid Margin="15">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-
         <!-- Header cu fundal bordo si logo vectorial -->
         <Border Grid.Row="0"
                 Background="#880E4F"
                 CornerRadius="8"
                 Padding="15"
                 Margin="0,0,0,15">
-
             <StackPanel Orientation="Vertical"
                         HorizontalAlignment="Center">
-
                 <!-- Logo vectorial -->
                 <Viewbox x:Name="LogoView"
                          Width="70"
                          Height="70"
                          Margin="0,0,0,8"
                          Opacity="0">
-
                     <Canvas Width="100"
                             Height="100">
-
+                        <!-- Transformare compusă (TransformGroup) -->
                         <Canvas.RenderTransform>
-                            <ScaleTransform x:Name="LogoTransform"
-                                            ScaleX="1"
-                                            ScaleY="1"
-                                            CenterX="50"
-                                            CenterY="50" />
+                            <TransformGroup>
+                                <ScaleTransform x:Name="LogoScaleTransform"
+                                                ScaleX="1"
+                                                ScaleY="1"
+                                                CenterX="50"
+                                                CenterY="50" />
+                                <RotateTransform x:Name="LogoCircleRotateTransform"
+                                                 Angle="0"
+                                                 CenterX="50"
+                                                 CenterY="50" />
+                            </TransformGroup>
                         </Canvas.RenderTransform>
-
                         <!-- Profil feminin -->
                         <Path Data="M45,20 C55,20 65,28 65,40 C65,48 60,55 58,60 C55,68 58,75 62,80 M58,52 C53,52 48,56 48,60 M55,63 C52,67 48,67 45,64"
                               Stroke="#F8BBD0"
                               StrokeThickness="3"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round" />
-
                         <!-- Floare stilizata -->
                         <Path Data="M35,35 C30,25 45,20 40,30 C48,25 50,38 42,40 C50,45 35,52 32,42 C25,45 25,35 35,35 Z"
                               Fill="#E91E63"
                               Opacity="0.85" />
-
                         <!-- Elemente decorative ale florii -->
                         <Path Data="M32,42 C30,52 25,60 20,70 M28,48 C22,48 18,52 18,52 M30,58 C35,62 38,62 38,62"
                               Stroke="#C2185B"
                               StrokeThickness="2" />
-
                         <!-- Cerc decorativ -->
                         <Ellipse Canvas.Left="10"
                                  Canvas.Top="10"
@@ -96,81 +103,65 @@
                                  Stroke="#F8BBD0"
                                  StrokeThickness="1.5"
                                  StrokeDashArray="2,2" />
-
                     </Canvas>
                 </Viewbox>
-
                 <TextBlock Text="SALON ELEGANCE"
                            Foreground="White"
                            FontSize="18"
                            FontWeight="Bold"
                            HorizontalAlignment="Center" />
-
                 <TextBlock Text="Hairstyling · Cosmetică · Manichiură · Machiaj"
                            Foreground="#F8BBD0"
                            FontSize="11"
                            HorizontalAlignment="Center"
                            Margin="0,2,0,0" />
-
             </StackPanel>
         </Border>
-
         <!-- Informatii despre salon si proiect -->
         <ScrollViewer Grid.Row="1"
                       VerticalScrollBarVisibility="Auto"
                       Margin="5,0">
-
             <StackPanel>
-
                 <TextBlock Text="Despre Salonul Nostru"
                            FontSize="14"
                            FontWeight="Bold"
                            Foreground="#880E4F"
                            Margin="0,0,0,5" />
-
                 <TextBlock Text="Salon Elegance este destinația dumneavoastră premium pentru frumusețe și rafinament. Oferim servicii personalizate de coafură, cosmetică, manichiură și machiaj profesional într-un ambient relaxant și modern."
                            TextWrapping="Wrap"
                            FontSize="12"
                            Foreground="#424242"
                            LineHeight="17"
                            Margin="0,0,0,12" />
-
                 <Separator Background="#E0E0E0"
                            Margin="0,0,0,12" />
-
                 <TextBlock Text="Informații Aplicație"
                            FontSize="13"
                            FontWeight="Bold"
                            Foreground="#880E4F"
                            Margin="0,0,0,5" />
-
                 <Grid Margin="0,0,0,5">
-
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-
                     <TextBlock Grid.Row="0"
                                Grid.Column="0"
                                Text="Versiune: "
                                FontWeight="SemiBold"
                                FontSize="11"
                                Foreground="#666" />
-
                     <TextBlock Grid.Row="0"
                                Grid.Column="1"
                                Text="v0.5 (Etapa I)"
                                FontSize="11"
                                Foreground="#C2185B"
                                FontWeight="Bold" />
-
                     <TextBlock Grid.Row="1"
                                Grid.Column="0"
                                Text="Elaborat de: "
@@ -178,14 +169,12 @@
                                FontSize="11"
                                Foreground="#666"
                                Margin="0,3,0,0" />
-
                     <TextBlock Grid.Row="1"
                                Grid.Column="1"
                                Text="Tătaru Vitalie"
                                FontSize="11"
                                Foreground="#333"
                                Margin="0,3,0,0" />
-
                     <TextBlock Grid.Row="2"
                                Grid.Column="0"
                                Text="Grupa / Varianta: "
@@ -193,18 +182,15 @@
                                FontSize="11"
                                Foreground="#666"
                                Margin="0,3,0,0" />
-
                     <TextBlock Grid.Row="2"
                                Grid.Column="1"
                                Text="PAP.2341 (Varianta 28)"
                                FontSize="11"
                                Foreground="#333"
                                Margin="0,3,0,0" />
-
                 </Grid>
             </StackPanel>
         </ScrollViewer>
-
         <!-- Buton inchidere -->
         <Button Grid.Row="2"
                 Content="Închide"
@@ -218,6 +204,5 @@
                 BorderThickness="0"
                 Click="BtnInchide_Click"
                 Cursor="Hand" />
-
     </Grid>
 </Window>
