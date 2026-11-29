@@ -9,15 +9,15 @@
         MinWidth="850"
         MinHeight="550"
         Background="#FAFAFA"
+        Loaded="Window_Loaded"
         PreviewKeyDown="Window_PreviewKeyDown"
+        KeyDown="Window_KeyDown"
         WindowStartupLocation="CenterScreen"
         Closing="Window_Closing">
     <Window.InputBindings>
-        <!-- Scurtătură suplimentară Ctrl+N pentru o acțiune nouă -->
         <KeyBinding Command="ApplicationCommands.New"
                     Key="N"
                     Modifiers="Control" />
-        <!-- Scurtătură suplimentară Ctrl+S pentru salvare -->
         <KeyBinding Command="ApplicationCommands.Save"
                     Key="S"
                     Modifiers="Control" />
@@ -75,8 +75,6 @@
             <Style.Triggers>
                 <Trigger Property="IsFocused"
                          Value="True">
-                    <Setter Property="Background"
-                            Value="#FFF8E1" />
                     <Setter Property="BorderBrush"
                             Value="#C2185B" />
                 </Trigger>
@@ -102,8 +100,7 @@
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}"
                                 CornerRadius="6"
-                                Padding="{TemplateBinding Padding}"
-                                ToolTip="{TemplateBinding ToolTip}">
+                                Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center" />
                         </Border>
@@ -115,6 +112,11 @@
                          Value="True">
                     <Setter Property="Background"
                             Value="#BDBDBD" />
+                </Trigger>
+                <Trigger Property="IsEnabled"
+                         Value="False">
+                    <Setter Property="Opacity"
+                            Value="0.5" />
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -176,7 +178,7 @@
                 <MenuItem Header="_Adaugă Rapid"
                           Command="{x:Static cmd:ComenziSalon.AdaugaProgramareRapida}" />
                 <MenuItem Header="_Șterge selectat"
-                          Click="MenuSterge_Click" />
+                          Command="ApplicationCommands.Delete" />
             </MenuItem>
             <MenuItem Header="_Vizualizare"
                       Foreground="#333333">
@@ -197,105 +199,70 @@
             </MenuItem>
         </Menu>
 
-        <!-- Antetul cu logo-ul grafic animat (reintegrat complet) -->
+        <!-- Antetul cu logo-ul vectorial identic cu DespreWindow -->
         <Border Grid.Row="1"
                 Background="#880E4F"
                 Padding="12"
                 Margin="0,0,0,5">
             <StackPanel Orientation="Horizontal"
                         HorizontalAlignment="Center">
-                <Viewbox Width="42"
-                         Height="42"
-                         Margin="0,0,15,0">
+                <Viewbox Width="44"
+                         Height="44"
+                         Margin="0,0,12,0">
                     <Canvas Width="100"
                             Height="100">
-                        <Rectangle Canvas.Left="30"
-                                   Canvas.Top="45"
-                                   Width="40"
-                                   Height="45"
-                                   RadiusX="6"
-                                   RadiusY="6"
-                                   Fill="#F8BBD0"
-                                   Stroke="#C2185B"
-                                   StrokeThickness="2" />
-                        <Rectangle Canvas.Left="44"
-                                   Canvas.Top="35"
-                                   Width="12"
-                                   Height="10"
-                                   Fill="#C2185B" />
-                        <Path x:Name="PerfumePump"
-                              Data="M42,37 L30,37 A5,5 0 0,0 25,42 L25,44 L42,44 Z"
-                              Fill="#E91E63">
-                            <Path.RenderTransform>
-                                <TranslateTransform x:Name="PumpPress"
-                                                    Y="0" />
-                            </Path.RenderTransform>
-                        </Path>
-                        <Ellipse x:Name="Mist1"
-                                 Canvas.Left="15"
-                                 Canvas.Top="25"
-                                 Width="5"
-                                 Height="5"
-                                 Fill="#F8BBD0"
-                                 Opacity="0">
-                            <Ellipse.RenderTransform>
-                                <TranslateTransform x:Name="MistMove1"
-                                                    X="0"
-                                                    Y="0" />
-                            </Ellipse.RenderTransform>
-                        </Ellipse>
-                        <Ellipse x:Name="Mist2"
-                                 Canvas.Left="10"
-                                 Canvas.Top="18"
-                                 Width="7"
-                                 Height="7"
-                                 Fill="#FFF"
-                                 Opacity="0">
-                            <Ellipse.RenderTransform>
-                                <TranslateTransform x:Name="MistMove2"
-                                                    X="0"
-                                                    Y="0" />
-                            </Ellipse.RenderTransform>
-                        </Ellipse>
+                        <Canvas.RenderTransform>
+                            <RotateTransform x:Name="HeaderLogoRotate"
+                                             Angle="0"
+                                             CenterX="50"
+                                             CenterY="50" />
+                        </Canvas.RenderTransform>
+
+                        <Path Data="M45,20 C55,20 65,28 65,40 C65,48 60,55 58,60 C55,68 58,75 62,80 M58,52 C53,52 48,56 48,60 M55,63 C52,67 48,67 45,64"
+                              Stroke="#F8BBD0"
+                              StrokeThickness="3"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round" />
+
+                        <Path Data="M35,35 C30,25 45,20 40,30 C48,25 50,38 42,40 C50,45 35,52 32,42 C25,45 25,35 35,35 Z"
+                              Fill="#E91E63"
+                              Opacity="0.85" />
+
+                        <Path Data="M32,42 C30,52 25,60 20,70 M28,48 C22,48 18,52 18,52 M30,58 C35,62 38,62 38,62"
+                              Stroke="#C2185B"
+                              StrokeThickness="2" />
+
+                        <Ellipse Canvas.Left="10"
+                                 Canvas.Top="10"
+                                 Width="80"
+                                 Height="80"
+                                 Stroke="#F8BBD0"
+                                 StrokeThickness="1.5"
+                                 StrokeDashArray="2,2" />
                     </Canvas>
                     <Viewbox.Triggers>
                         <EventTrigger RoutedEvent="Viewbox.Loaded">
                             <BeginStoryboard>
                                 <Storyboard RepeatBehavior="Forever">
-                                    <DoubleAnimation Storyboard.TargetName="PumpPress"
-                                                     Storyboard.TargetProperty="Y"
-                                                     From="0"
-                                                     To="3"
-                                                     Duration="0:0:0.4"
-                                                     AutoReverse="True" />
-                                    <DoubleAnimation Storyboard.TargetName="Mist1"
-                                                     Storyboard.TargetProperty="Opacity"
-                                                     From="0"
-                                                     To="1"
-                                                     Duration="0:0:0.4"
-                                                     AutoReverse="True" />
-                                    <DoubleAnimation Storyboard.TargetName="MistMove1"
-                                                     Storyboard.TargetProperty="X"
-                                                     From="0"
-                                                     To="-12"
-                                                     Duration="0:0:0.8" />
-                                    <DoubleAnimation Storyboard.TargetName="Mist2"
-                                                     Storyboard.TargetProperty="Opacity"
-                                                     From="0"
-                                                     To="0.8"
-                                                     Duration="0:0:0.5"
-                                                     BeginTime="0:0:0.2"
-                                                     AutoReverse="True" />
-                                    <DoubleAnimation Storyboard.TargetName="MistMove2"
-                                                     Storyboard.TargetProperty="X"
-                                                     From="0"
-                                                     To="-15"
-                                                     Duration="0:0:0.9" />
+                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeaderLogoRotate"
+                                                                   Storyboard.TargetProperty="Angle">
+                                        <EasingDoubleKeyFrame KeyTime="0:0:0"
+                                                              Value="0" />
+                                        <SplineDoubleKeyFrame KeyTime="0:0:2"
+                                                              Value="10"
+                                                              KeySpline="0.25,0.1,0.25,1" />
+                                        <SplineDoubleKeyFrame KeyTime="0:0:4"
+                                                              Value="-10"
+                                                              KeySpline="0.25,0.1,0.25,1" />
+                                        <EasingDoubleKeyFrame KeyTime="0:0:6"
+                                                              Value="0" />
+                                    </DoubleAnimationUsingKeyFrames>
                                 </Storyboard>
                             </BeginStoryboard>
                         </EventTrigger>
                     </Viewbox.Triggers>
                 </Viewbox>
+
                 <TextBlock Text="{DynamicResource TitleApp}"
                            Foreground="White"
                            FontSize="20"
@@ -343,6 +310,15 @@
                             <ComboBoxItem Content="Machiaj Profesional" />
                         </ComboBox>
 
+                        <TextBlock Text="Specialist:"
+                                   FontWeight="SemiBold"
+                                   Foreground="#424242"
+                                   Margin="0,0,0,5" />
+                        <ComboBox x:Name="cmbSpecialist"
+                                  Height="30"
+                                  VerticalContentAlignment="Center"
+                                  Margin="0,0,0,12" />
+
                         <TextBlock Text="{DynamicResource LblDate}"
                                    FontWeight="SemiBold"
                                    Foreground="#424242"
@@ -368,8 +344,21 @@
                                 TickFrequency="15"
                                 IsSnapToTickEnabled="True"
                                 Value="30"
-                                Margin="0,0,0,15"
+                                Margin="0,0,0,12"
                                 ToolTip="Selectați durata serviciului" />
+
+                        <TextBlock Text="Preț (MDL - doar cifre):"
+                                   FontWeight="SemiBold"
+                                   Foreground="#424242"
+                                   Margin="0,0,0,5" />
+                        <TextBox x:Name="txtPretPersonalizat"
+                                 Height="30"
+                                 Padding="5,3"
+                                 VerticalContentAlignment="Center"
+                                 ctrl:AttachedProperties.HighlightBackground="#FFF8E1"
+                                 PreviewTextInput="PrevizualizareNumar_PreviewTextInput"
+                                 ToolTip="Lăsați gol pentru calcul automat (durată × 4) sau introduceți doar cifre"
+                                 Margin="0,0,0,12" />
 
                         <CheckBox x:Name="chkConfirmata"
                                   Content="{DynamicResource ChkConfirmed}"
@@ -476,7 +465,7 @@
                         <ListView.ContextMenu>
                             <ContextMenu>
                                 <MenuItem Header="Șterge programarea selectată"
-                                          Click="MenuSterge_Click" />
+                                          Command="ApplicationCommands.Delete" />
                             </ContextMenu>
                         </ListView.ContextMenu>
 
@@ -515,7 +504,7 @@
                                 Margin="0,0,10,0"
                                 ToolTip="Modifică datele programării selectate" />
                         <Button Content="{DynamicResource BtnDelete}"
-                                Click="BtnSterge_Click"
+                                Command="ApplicationCommands.Delete"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Width="90"
                                 Height="32"
@@ -535,6 +524,12 @@
             <StatusBarItem x:Name="stbStatus"
                            Content="Gata - Sistem Salon de Frumusețe"
                            Margin="10,0,0,0" />
+            <StatusBarItem HorizontalAlignment="Right"
+                           Margin="0,0,10,0">
+                <TextBlock x:Name="stbDataCurenta"
+                           FontWeight="SemiBold"
+                           Foreground="#880E4F" />
+            </StatusBarItem>
         </StatusBar>
     </Grid>
 </Window>
