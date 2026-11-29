@@ -4,10 +4,13 @@ namespace SalonFrumusete.Commands
 {
     public static class ComenziSalon
     {
-        public static readonly RoutedUICommand AdaugaProgramareRapida = new RoutedUICommand(
+        public static readonly RoutedUICommand AdaugaProgramareRapida = new(
             "Adaugă Programare Rapidă",
-            "AdaugaProgramareRapida",
-            typeof(ComenziSalon)
-        );
+            nameof(AdaugaProgramareRapida),
+            typeof(ComenziSalon),
+            new InputGestureCollection
+            {
+                new KeyGesture(Key.R, ModifierKeys.Control)
+            });
     }
-}
+}   

@@ -1,35 +1,49 @@
-#Tataru Vitalie — Lucrul individual TAP
+# Tataru Vitalie — Lucrul individual TAP
 
-**Disciplina:** Tehnologii avansate de programare · **Grupa:** PAP.2341 · **Anul de studii:** 2026–2027
-**Nr. în catalog (varianta):** 28 · **Tema:** „Salon de frumusețe”
-
-> Înlocuiți titlul cu numele vostru și completați secțiunile de mai jos (vezi Anexa A din fișa de lucru).
-> Depozitul se numește `LucrulIndividual-Nume-Prenume` și se află în organizația PAPP2341.
+**Disciplina:** Tehnologii avansate de programare · **Grupa:** PAP.2341 · **Anul de studii:** 2026–2027  
+**Nr. în catalog (varianta):** 28 · **Tema:** „Salon de frumusețe”  
+**Depozit:** `PAPP2341/LucrulIndividual-Tataru-Vitalie`
 
 ## Descriere
-Descriere în 3–5 propoziții: pentru cine este aplicația și ce problemă rezolvă.
+Aplicația „Salon de frumusețe” este o soluție desktop WPF destinată recepționerilor și administratorilor din cadrul saloanelor de înfrumusețare.
+Aceasta sprijină evidența și planificarea programărilor clienților pentru servicii precum tuns/coafat, manichiură/pedichiură, tratamente faciale și machiaj profesional, 
+alocând specialiștii corespunzători și calculând durata și prețul. Utilizatorii pot căuta, filtra, sorta, adăuga, edita și șterge programări (cu confirmare) 
+folosind atât mouse-ul, cât și comenzi și scurtături de tastatură. Interfața include un control propriu cu proprietăți de dependență, grafică vectorială, animații, 
+o scenă 3D în fereastra „Despre” și comutare de limbă (Română / Engleză).
 
 ## Funcționalități
-- [ ] ...
+- [x] Layout adaptiv cu `Grid`, `DockPanel`, `StackPanel`, `GridSplitter`, `MinWidth`/`MinHeight`, meniu, bară de stare cu data curentă și confirmare la închidere.
+- [x] Persistența poziției și dimensiunii ferestrei în `window_settings.json`.
+- [x] Clasele-model `ProgramareSalon` și `Specialist` (relație 1:N) și colecție de test inițializată la pornire.
+- [x] Vizualizare în `ListView` (`GridView`), căutare după text (`TextChanged`), filtrare după serviciu (`ComboBox`) și sortare la clic pe antetul coloanei.
+- [x] Adăugarea, editarea (inclusiv la dublu clic) și ștergerea programărilor cu dialog de confirmare.
+- [x] Controlul propriu `IndicatorStare` cu `DependencyProperty` (`Nivel`), `PropertyChangedCallback` și `ValidateValueCallback`, plus proprietatea atașată `AttachedProperties.HighlightBackground` la focus.
+- [x] Evenimente de tastatură (`Enter`, `Esc`, `Delete`, `PreviewKeyDown` / `KeyDown`), `PreviewTextInput` pe câmpul numeric de preț, comenzi (`New`, `Save`, `Delete` cu `CanExecute`) și comanda proprie `AdaugaProgramareRapida` (`Ctrl+R`).
+- [x] Comutare de limbă (`Ro.xaml` / `En.xaml`), logo vectorial (`Path` / `Ellipse`), `TransformGroup`, `DoubleAnimationUsingKeyFrames` (`EventTrigger` la `Loaded`) și scenă `Viewport3D` animată în `DespreWindow`.
+- [ ] Refactorizare MVVM, teme comutabile și persistență în SQLite prin EF Core 9 (Etapa II: S5–S8).
 
 ## Capturi de ecran
-<!-- ![Fereastra principală](docs/capturi/principala.png) -->
+![Pagina principală RO](SalonFrumusete/Capturi/etapa1-paginaprincipalaro.png)
+![Pagina principală EN](SalonFrumusete/Capturi/etapa1-paginaprincipalaeng.png)
+![Meniu și comenzi](SalonFrumusete/Capturi/etapa1-meniudenavigare.png)
+![Fereastra Despre și scena 3D](SalonFrumusete/Capturi/etapa1-fereastradespre.png)
+![Filtrarea listei](SalonFrumusete/Capturi/etapa1-filtrarea.png)
 
 ## Tehnologii
-.NET 9, WPF, C# 13, MVVM, SQLite, Entity Framework Core 9
+.NET 9, WPF, C# 13, XAML, Git / GitHub (urmează MVVM, SQLite, Entity Framework Core 9 în Etapa II)
 
 ## Rulare
-1. Clonați depozitul și deschideți fișierul .sln din folderul aplicației în Visual Studio 2022.
-2. Apăsați F5. Baza de date se creează automat la prima pornire.
+1. Clonați depozitul `PAPP2341/LucrulIndividual-Tataru-Vitalie` și deschideți fișierul `.sln` din folderul aplicației în Visual Studio 2022.
+2. Verificați că este selectat framework-ul **.NET 9** și apăsați **F5** pentru compilare și rulare (în Etapa I datele de test se încarcă în memorie la pornire; persistența în baza de date SQLite se adaugă în Etapa II).
 
 ## Etape
 | Etapa | Tag | Data |
 |-------|-----|------|
-| S0 Pregătirea | v0.1-start | |
-| S1 Layout | v0.2-layout | |
-| S2 Controale | v0.3-controale | |
-| S3 Comenzi | v0.4-comenzi | |
-| S4 Grafică — Etapa I | v0.5-etapa1 | |
+| S0 Pregătirea | v0.1-start | 06.11.2026 |
+| S1 Layout | v0.2-layout | 06.11.2026 |
+| S2 Controale | v0.3-controale | 07.11.2026 |
+| S3 Comenzi | v0.4-comenzi | 08.11.2026 |
+| S4 Grafică — Etapa I | v0.5-etapa1 | 29.11.2026 |
 | S5 Stiluri | v0.6-stiluri | |
 | S6 MVVM | v0.7-mvvm | |
 | S7 Date | v0.8-date | |

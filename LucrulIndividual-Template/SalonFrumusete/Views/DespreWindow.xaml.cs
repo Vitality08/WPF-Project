@@ -11,7 +11,7 @@ namespace SalonFrumusete.Views
 
         private void BtnInchide_Click(object sender, RoutedEventArgs e)
         {
-            this.Close();
+            Close();
         }
     }
 }
