@@ -55,6 +55,14 @@ namespace SalonFrumusete
                     setari.Top < SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight - 100)
                     Top = setari.Top;
             }
+            if (IncarcaPreferintaTema() == "Intunecata")
+            {
+                AplicaTema("Resources/TemaIntunecata.xaml");
+            }
+            else
+            {
+                AplicaTema("Resources/Culori.xaml");
+            }
         }
 
         private void InitializeazaDateDeTest()
@@ -424,7 +432,39 @@ namespace SalonFrumusete
             }
         }
 
-        private void AplicaTema(string caleTema)
+        private static readonly string CaleFisierTema =
+    System.IO.Path.Combine(AppContext.BaseDirectory, "tema-s5.txt");
+
+        private static void SalveazaPreferintaTema(string numeTema)
+        {
+            try
+            {
+                System.IO.File.WriteAllText(CaleFisierTema, numeTema);
+            }
+            catch
+            {
+            }
+        }
+
+        private static string IncarcaPreferintaTema()
+        {
+            try
+            {
+                if (System.IO.File.Exists(CaleFisierTema))
+                {
+                    var val = System.IO.File.ReadAllText(CaleFisierTema).Trim();
+                    if (val.Equals("Intunecata", StringComparison.OrdinalIgnoreCase))
+                        return "Intunecata";
+                }
+            }
+            catch
+            {
+            }
+
+            return "Luminoasa";
+        }
+
+        private void AplicaTema(string caleTema, string? numeTemaDeSalvat = null)
         {
             var dictionare = Application.Current.Resources.MergedDictionaries;
 
@@ -443,12 +483,19 @@ namespace SalonFrumusete
             {
                 Source = new Uri(caleTema, UriKind.Relative)
             });
+
+            if (!string.IsNullOrWhiteSpace(numeTemaDeSalvat))
+            {
+                SalveazaPreferintaTema(numeTemaDeSalvat);
+            }
         }
 
         private void MeniuTemaLuminoasa_Click(object sender, RoutedEventArgs e)
-            => AplicaTema("Resources/Culori.xaml");
+            => AplicaTema("Resources/Culori.xaml", "Luminoasa");
 
         private void MeniuTemaIntunecata_Click(object sender, RoutedEventArgs e)
-            => AplicaTema("Resources/TemaIntunecata.xaml");
+            => AplicaTema("Resources/TemaIntunecata.xaml", "Intunecata");
+
+
     }
 }

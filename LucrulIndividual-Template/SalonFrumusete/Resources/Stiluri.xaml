@@ -131,6 +131,16 @@
                 <Setter Property="FontWeight"
                         Value="SemiBold" />
             </DataTrigger>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding EsteConfirmata}"
+                               Value="True" />
+                    <Condition Binding="{Binding DurataMinute}"
+                               Value="120" />
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Background"
+                        Value="{DynamicResource BrushAccent}" />
+            </MultiDataTrigger>
         </Style.Triggers>
     </Style>
 
