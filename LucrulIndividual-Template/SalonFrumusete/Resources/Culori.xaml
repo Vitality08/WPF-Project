@@ -1,0 +1,49 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Color x:Key="ClrPrimara">#C2185B</Color>
+    <Color x:Key="ClrPrimaraInchisa">#880E4F</Color>
+    <Color x:Key="ClrPrimaraHover">#AD1457</Color>
+    <Color x:Key="ClrAccent">#F8BBD0</Color>
+    <Color x:Key="ClrFundalFereastra">#FAFAFA</Color>
+    <Color x:Key="ClrFundalCard">#FFFFFF</Color>
+    <Color x:Key="ClrFundalMeniu">#F5F5F5</Color>
+    <Color x:Key="ClrFundalStatus">#EEEEEE</Color>
+    <Color x:Key="ClrBordura">#E0E0E0</Color>
+    <Color x:Key="ClrTextPrincipal">#333333</Color>
+    <Color x:Key="ClrTextSecundar">#666666</Color>
+    <Color x:Key="ClrButonSecundar">#E0E0E0</Color>
+    <Color x:Key="ClrButonSecundarHover">#BDBDBD</Color>
+
+    <SolidColorBrush x:Key="BrushPrimar"
+                     Color="{StaticResource ClrPrimara}" />
+    <SolidColorBrush x:Key="BrushPrimarInchis"
+                     Color="{StaticResource ClrPrimaraInchisa}" />
+    <SolidColorBrush x:Key="BrushPrimarHover"
+                     Color="{StaticResource ClrPrimaraHover}" />
+    <SolidColorBrush x:Key="BrushAccent"
+                     Color="{StaticResource ClrAccent}" />
+    <SolidColorBrush x:Key="BrushFundalFereastra"
+                     Color="{StaticResource ClrFundalFereastra}" />
+    <SolidColorBrush x:Key="BrushFundalCard"
+                     Color="{StaticResource ClrFundalCard}" />
+    <SolidColorBrush x:Key="BrushFundalMeniu"
+                     Color="{StaticResource ClrFundalMeniu}" />
+    <SolidColorBrush x:Key="BrushFundalStatus"
+                     Color="{StaticResource ClrFundalStatus}" />
+    <SolidColorBrush x:Key="BrushBordura"
+                     Color="{StaticResource ClrBordura}" />
+    <SolidColorBrush x:Key="BrushTextPrincipal"
+                     Color="{StaticResource ClrTextPrincipal}" />
+    <SolidColorBrush x:Key="BrushTextSecundar"
+                     Color="{StaticResource ClrTextSecundar}" />
+    <SolidColorBrush x:Key="BrushButonSecundar"
+                     Color="{StaticResource ClrButonSecundar}" />
+    <SolidColorBrush x:Key="BrushButonSecundarHover"
+                     Color="{StaticResource ClrButonSecundarHover}" />
+    <SolidColorBrush x:Key="BrushTextPePrimar"
+                     Color="#FFFFFF" />
+    <SolidColorBrush x:Key="BrushFocusHighlight"
+                     Color="#FFF8E1" />
+
+</ResourceDictionary>

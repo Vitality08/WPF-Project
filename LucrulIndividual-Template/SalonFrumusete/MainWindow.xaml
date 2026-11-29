@@ -3,17 +3,24 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ctrl="clr-namespace:SalonFrumusete.Controls"
         xmlns:cmd="clr-namespace:SalonFrumusete.Commands"
+        xmlns:conv="clr-namespace:SalonFrumusete.Converters"
         Title="{DynamicResource TitleApp}"
+        Background="{DynamicResource BrushFundalFereastra}"
+        Foreground="{DynamicResource BrushTextPrincipal}"
+        FontFamily="Segoe UI"
         Height="600"
         Width="900"
         MinWidth="850"
         MinHeight="550"
-        Background="#FAFAFA"
         Loaded="Window_Loaded"
         PreviewKeyDown="Window_PreviewKeyDown"
         KeyDown="Window_KeyDown"
         WindowStartupLocation="CenterScreen"
         Closing="Window_Closing">
+    <Window.Resources>
+        <conv:ConfirmareTextConverter x:Key="ConfirmareTextConverter" />
+    </Window.Resources>
+
     <Window.InputBindings>
         <KeyBinding Command="ApplicationCommands.New"
                     Key="N"
@@ -35,128 +42,6 @@
                         CanExecute="Delete_CanExecute" />
     </Window.CommandBindings>
 
-    <Window.Resources>
-        <Style x:Key="ModernButtonStyle"
-               TargetType="Button">
-            <Setter Property="Background"
-                    Value="#C2185B" />
-            <Setter Property="Foreground"
-                    Value="White" />
-            <Setter Property="FontWeight"
-                    Value="Bold" />
-            <Setter Property="BorderThickness"
-                    Value="0" />
-            <Setter Property="Padding"
-                    Value="10,6" />
-            <Setter Property="Cursor"
-                    Value="Hand" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="6"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver"
-                         Value="True">
-                    <Setter Property="Background"
-                            Value="#AD1457" />
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <Style TargetType="TextBox">
-            <Style.Triggers>
-                <Trigger Property="IsFocused"
-                         Value="True">
-                    <Setter Property="BorderBrush"
-                            Value="#C2185B" />
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <Style x:Key="SecondaryButtonStyle"
-               TargetType="Button">
-            <Setter Property="Background"
-                    Value="#E0E0E0" />
-            <Setter Property="Foreground"
-                    Value="#333333" />
-            <Setter Property="FontWeight"
-                    Value="SemiBold" />
-            <Setter Property="BorderThickness"
-                    Value="0" />
-            <Setter Property="Padding"
-                    Value="10,6" />
-            <Setter Property="Cursor"
-                    Value="Hand" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="6"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver"
-                         Value="True">
-                    <Setter Property="Background"
-                            Value="#BDBDBD" />
-                </Trigger>
-                <Trigger Property="IsEnabled"
-                         Value="False">
-                    <Setter Property="Opacity"
-                            Value="0.5" />
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <Style TargetType="GroupBox">
-            <Setter Property="Background"
-                    Value="White" />
-            <Setter Property="BorderBrush"
-                    Value="#E0E0E0" />
-            <Setter Property="BorderThickness"
-                    Value="1" />
-            <Setter Property="Padding"
-                    Value="12" />
-            <Setter Property="FontWeight"
-                    Value="Bold" />
-            <Setter Property="Foreground"
-                    Value="#880E4F" />
-        </Style>
-
-        <DataTemplate x:Key="DetaliiToolTipTemplate">
-            <StackPanel Width="200"
-                        Margin="5">
-                <TextBlock Text="Detalii Programare"
-                           FontWeight="Bold"
-                           Foreground="#880E4F"
-                           Margin="0,0,0,5" />
-                <Separator Background="#C2185B"
-                           Margin="0,0,0,5" />
-                <TextBlock Text="{Binding NumeClient, StringFormat='Client: {0}'}"
-                           FontWeight="SemiBold" />
-                <TextBlock Text="{Binding Serviciu, StringFormat='Serviciu: {0}'}" />
-                <TextBlock Text="{Binding SpecialistAlocat.Nume, StringFormat='Specialist: {0}'}" />
-                <TextBlock Text="{Binding Observatii, StringFormat='Observații: {0}'}"
-                           FontStyle="Italic"
-                           Foreground="Gray"
-                           TextWrapping="Wrap" />
-            </StackPanel>
-        </DataTemplate>
-    </Window.Resources>
-
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -166,42 +51,42 @@
         </Grid.RowDefinitions>
 
         <Menu Grid.Row="0"
-              Background="#F5F5F5"
+              Background="{DynamicResource BrushFundalMeniu}"
+              Foreground="{DynamicResource BrushTextPrincipal}"
               Padding="5">
-            <MenuItem Header="{DynamicResource MenuFile}"
-                      Foreground="#333333">
+            <MenuItem Header="{DynamicResource MenuFile}">
                 <MenuItem Header="{DynamicResource MenuExit}"
                           Click="MeniuIesire_Click" />
             </MenuItem>
-            <MenuItem Header="_Editare"
-                      Foreground="#333333">
+            <MenuItem Header="_Editare">
                 <MenuItem Header="_Adaugă Rapid"
                           Command="{x:Static cmd:ComenziSalon.AdaugaProgramareRapida}" />
                 <MenuItem Header="_Șterge selectat"
                           Command="ApplicationCommands.Delete" />
             </MenuItem>
-            <MenuItem Header="_Vizualizare"
-                      Foreground="#333333">
+            <MenuItem Header="_Vizualizare">
+                <MenuItem Header="Temă Luminoasă"
+                          Click="MeniuTemaLuminoasa_Click" />
+                <MenuItem Header="Temă Întunecată"
+                          Click="MeniuTemaIntunecata_Click" />
+                <Separator />
                 <MenuItem Header="_Reîmprospătați lista"
                           Click="MeniuReprospateaza_Click" />
             </MenuItem>
-            <MenuItem Header="_Limbă / Language"
-                      Foreground="#333333">
+            <MenuItem Header="_Limbă / Language">
                 <MenuItem Header="Română"
                           Click="MeniuRomana_Click" />
                 <MenuItem Header="English"
                           Click="MeniuEngleza_Click" />
             </MenuItem>
-            <MenuItem Header="{DynamicResource MenuHelp}"
-                      Foreground="#333333">
+            <MenuItem Header="{DynamicResource MenuHelp}">
                 <MenuItem Header="{DynamicResource MenuAbout}"
                           Click="MeniuDespre_Click" />
             </MenuItem>
         </Menu>
 
-        <!-- Antetul cu logo-ul vectorial identic cu DespreWindow -->
         <Border Grid.Row="1"
-                Background="#880E4F"
+                Background="{DynamicResource BrushPrimarInchis}"
                 Padding="12"
                 Margin="0,0,0,5">
             <StackPanel Orientation="Horizontal"
@@ -219,24 +104,24 @@
                         </Canvas.RenderTransform>
 
                         <Path Data="M45,20 C55,20 65,28 65,40 C65,48 60,55 58,60 C55,68 58,75 62,80 M58,52 C53,52 48,56 48,60 M55,63 C52,67 48,67 45,64"
-                              Stroke="#F8BBD0"
+                              Stroke="{DynamicResource BrushAccent}"
                               StrokeThickness="3"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round" />
 
                         <Path Data="M35,35 C30,25 45,20 40,30 C48,25 50,38 42,40 C50,45 35,52 32,42 C25,45 25,35 35,35 Z"
-                              Fill="#E91E63"
+                              Fill="{DynamicResource BrushPrimar}"
                               Opacity="0.85" />
 
                         <Path Data="M32,42 C30,52 25,60 20,70 M28,48 C22,48 18,52 18,52 M30,58 C35,62 38,62 38,62"
-                              Stroke="#C2185B"
+                              Stroke="{DynamicResource BrushPrimar}"
                               StrokeThickness="2" />
 
                         <Ellipse Canvas.Left="10"
                                  Canvas.Top="10"
                                  Width="80"
                                  Height="80"
-                                 Stroke="#F8BBD0"
+                                 Stroke="{DynamicResource BrushAccent}"
                                  StrokeThickness="1.5"
                                  StrokeDashArray="2,2" />
                     </Canvas>
@@ -264,7 +149,7 @@
                 </Viewbox>
 
                 <TextBlock Text="{DynamicResource TitleApp}"
-                           Foreground="White"
+                           Foreground="{DynamicResource BrushTextPePrimar}"
                            FontSize="20"
                            FontWeight="Bold"
                            VerticalAlignment="Center" />
@@ -279,27 +164,20 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!-- Formular (Stânga) -->
             <GroupBox Header="{DynamicResource HeaderForm}"
+                      Style="{DynamicResource StilGroupBoxSalon}"
                       Grid.Column="0"
                       Margin="5">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,5,0,0">
                         <TextBlock Text="{DynamicResource LblClient}"
-                                   FontWeight="SemiBold"
-                                   Foreground="#424242"
-                                   Margin="0,0,0,5" />
+                                   Style="{DynamicResource StilEtichetaCamp}" />
                         <TextBox x:Name="txtNumeClient"
-                                 Height="30"
-                                 Padding="5,3"
-                                 VerticalContentAlignment="Center"
                                  ctrl:AttachedProperties.HighlightBackground="#FFF8E1"
                                  Margin="0,0,0,12" />
 
                         <TextBlock Text="{DynamicResource LblService}"
-                                   FontWeight="SemiBold"
-                                   Foreground="#424242"
-                                   Margin="0,0,0,5" />
+                                   Style="{DynamicResource StilEtichetaCamp}" />
                         <ComboBox x:Name="cmbServiciu"
                                   Height="30"
                                   VerticalContentAlignment="Center"
@@ -311,18 +189,14 @@
                         </ComboBox>
 
                         <TextBlock Text="Specialist:"
-                                   FontWeight="SemiBold"
-                                   Foreground="#424242"
-                                   Margin="0,0,0,5" />
+                                   Style="{DynamicResource StilEtichetaCamp}" />
                         <ComboBox x:Name="cmbSpecialist"
                                   Height="30"
                                   VerticalContentAlignment="Center"
                                   Margin="0,0,0,12" />
 
                         <TextBlock Text="{DynamicResource LblDate}"
-                                   FontWeight="SemiBold"
-                                   Foreground="#424242"
-                                   Margin="0,0,0,5" />
+                                   Style="{DynamicResource StilEtichetaCamp}" />
                         <DatePicker x:Name="dpDataProgramarii"
                                     Height="30"
                                     VerticalContentAlignment="Center"
@@ -331,11 +205,10 @@
                         <StackPanel Orientation="Horizontal"
                                     Margin="0,0,0,4">
                             <TextBlock Text="{DynamicResource LblDuration}"
-                                       FontWeight="SemiBold"
-                                       Foreground="#424242" />
-                            <TextBlock Text="{Binding ElementName=sldDurata, Path=Value}"
-                                       FontWeight="Bold"
-                                       Foreground="#C2185B"
+                                       Style="{DynamicResource StilEtichetaCamp}"
+                                       Margin="0" />
+                            <TextBlock Text="{Binding ElementName=sldDurata, Path=Value, StringFormat={}{0:0} min}"
+                                       Style="{DynamicResource StilEtichetaEvidentiata}"
                                        Margin="5,0,0,0" />
                         </StackPanel>
                         <Slider x:Name="sldDurata"
@@ -348,13 +221,8 @@
                                 ToolTip="Selectați durata serviciului" />
 
                         <TextBlock Text="Preț (MDL - doar cifre):"
-                                   FontWeight="SemiBold"
-                                   Foreground="#424242"
-                                   Margin="0,0,0,5" />
+                                   Style="{DynamicResource StilEtichetaCamp}" />
                         <TextBox x:Name="txtPretPersonalizat"
-                                 Height="30"
-                                 Padding="5,3"
-                                 VerticalContentAlignment="Center"
                                  ctrl:AttachedProperties.HighlightBackground="#FFF8E1"
                                  PreviewTextInput="PrevizualizareNumar_PreviewTextInput"
                                  ToolTip="Lăsați gol pentru calcul automat (durată × 4) sau introduceți doar cifre"
@@ -363,11 +231,11 @@
                         <CheckBox x:Name="chkConfirmata"
                                   Content="{DynamicResource ChkConfirmed}"
                                   FontWeight="SemiBold"
-                                  Foreground="#424242"
+                                  Foreground="{DynamicResource BrushTextPrincipal}"
                                   Margin="0,0,0,12" />
 
                         <Expander Header="{DynamicResource ExpanderObs}"
-                                  Foreground="#880E4F"
+                                  Foreground="{DynamicResource BrushPrimarInchis}"
                                   FontWeight="SemiBold"
                                   Margin="0,0,0,15">
                             <StackPanel Margin="0,5,0,0">
@@ -382,14 +250,12 @@
 
                         <Button Content="{DynamicResource BtnSave}"
                                 Click="BtnSalveaza_Click"
-                                Style="{StaticResource ModernButtonStyle}"
                                 Height="38"
                                 ToolTip="Click pentru a salva sau a actualiza programarea curentă" />
                         <Button Content="Adăugare Rapidă"
                                 Command="{x:Static cmd:ComenziSalon.AdaugaProgramareRapida}"
-                                Style="{StaticResource SecondaryButtonStyle}"
                                 Height="32"
-                                Margin="0,5,0,0"
+                                Margin="0,6,0,0"
                                 ToolTip="Rulează comanda rapidă (Ctrl+R)" />
                     </StackPanel>
                 </ScrollViewer>
@@ -398,10 +264,10 @@
             <GridSplitter Grid.Column="1"
                           HorizontalAlignment="Center"
                           Width="3"
-                          Background="#E0E0E0" />
+                          Background="{DynamicResource BrushBordura}" />
 
-            <!-- Listă (Dreapta) -->
             <GroupBox Header="{DynamicResource HeaderList}"
+                      Style="{DynamicResource StilGroupBoxSalon}"
                       Grid.Column="2"
                       Margin="5">
                 <Grid>
@@ -416,20 +282,17 @@
                         <TextBlock Text="{DynamicResource LblSearch}"
                                    VerticalAlignment="Center"
                                    FontWeight="SemiBold"
-                                   Foreground="#424242"
+                                   Foreground="{DynamicResource BrushTextPrincipal}"
                                    Margin="0,0,5,0" />
                         <TextBox x:Name="txtCautare"
-                                 Height="30"
-                                 Padding="5,3"
                                  Width="140"
-                                 VerticalContentAlignment="Center"
                                  TextChanged="txtCautare_TextChanged"
                                  Margin="0,0,10,0" />
 
                         <TextBlock Text="{DynamicResource LblFilter}"
                                    VerticalAlignment="Center"
                                    FontWeight="SemiBold"
-                                   Foreground="#424242"
+                                   Foreground="{DynamicResource BrushTextPrincipal}"
                                    Margin="0,0,5,0" />
                         <ComboBox x:Name="cmbFiltruServiciu"
                                   Height="30"
@@ -447,21 +310,12 @@
 
                     <ListView x:Name="lstProgramari"
                               Grid.Row="1"
-                              BorderBrush="#E0E0E0"
+                              Background="{DynamicResource BrushFundalCard}"
+                              BorderBrush="{DynamicResource BrushBordura}"
+                              ItemContainerStyle="{DynamicResource StilRandListaProgramare}"
                               Margin="0,0,0,10"
                               MouseDoubleClick="lstProgramari_MouseDoubleClick"
                               GridViewColumnHeader.Click="GridViewColumnHeader_Click">
-                        <ListView.ItemContainerStyle>
-                            <Style TargetType="ListViewItem">
-                                <Setter Property="ToolTip">
-                                    <Setter.Value>
-                                        <ToolTip Content="{Binding}"
-                                                 ContentTemplate="{StaticResource DetaliiToolTipTemplate}" />
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </ListView.ItemContainerStyle>
-
                         <ListView.ContextMenu>
                             <ContextMenu>
                                 <MenuItem Header="Șterge programarea selectată"
@@ -483,12 +337,15 @@
                                 <GridViewColumn Header="Durată (min)"
                                                 DisplayMemberBinding="{Binding DurataMinute}"
                                                 Width="80" />
-                                <GridViewColumn Header="Preț (MDL)"
-                                                DisplayMemberBinding="{Binding Pret}"
-                                                Width="75" />
+                                <GridViewColumn Header="Preț"
+                                                DisplayMemberBinding="{Binding Pret, StringFormat={}{0:0.##} MDL}"
+                                                Width="80" />
+                                <GridViewColumn Header="Stare"
+                                                DisplayMemberBinding="{Binding EsteConfirmata, Converter={StaticResource ConfirmareTextConverter}}"
+                                                Width="95" />
                                 <GridViewColumn Header="Specialist"
                                                 DisplayMemberBinding="{Binding SpecialistAlocat.Nume}"
-                                                Width="100" />
+                                                Width="105" />
                             </GridView>
                         </ListView.View>
                     </ListView>
@@ -498,14 +355,12 @@
                                 HorizontalAlignment="Right">
                         <Button Content="{DynamicResource BtnEdit}"
                                 Click="BtnEditeaza_Click"
-                                Style="{StaticResource SecondaryButtonStyle}"
                                 Width="90"
                                 Height="32"
                                 Margin="0,0,10,0"
                                 ToolTip="Modifică datele programării selectate" />
                         <Button Content="{DynamicResource BtnDelete}"
                                 Command="ApplicationCommands.Delete"
-                                Style="{StaticResource SecondaryButtonStyle}"
                                 Width="90"
                                 Height="32"
                                 ToolTip="Șterge programarea selectată din sistem" />
@@ -515,8 +370,8 @@
         </Grid>
 
         <StatusBar Grid.Row="3"
-                   Background="#EEEEEE"
-                   Foreground="#666666"
+                   Background="{DynamicResource BrushFundalStatus}"
+                   Foreground="{DynamicResource BrushTextSecundar}"
                    Padding="4,2">
             <StatusBarItem>
                 <ctrl:IndicatorStare Nivel="75" />
@@ -528,7 +383,7 @@
                            Margin="0,0,10,0">
                 <TextBlock x:Name="stbDataCurenta"
                            FontWeight="SemiBold"
-                           Foreground="#880E4F" />
+                           Foreground="{DynamicResource BrushPrimarInchis}" />
             </StatusBarItem>
         </StatusBar>
     </Grid>

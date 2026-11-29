@@ -423,5 +423,32 @@ namespace SalonFrumusete
                 BtnEditeaza_Click(sender, new RoutedEventArgs());
             }
         }
+
+        private void AplicaTema(string caleTema)
+        {
+            var dictionare = Application.Current.Resources.MergedDictionaries;
+
+            var temeExistente = dictionare
+                .Where(d => d.Source != null &&
+                            (d.Source.OriginalString.EndsWith("Culori.xaml", StringComparison.OrdinalIgnoreCase) ||
+                             d.Source.OriginalString.EndsWith("TemaIntunecata.xaml", StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+
+            foreach (var tema in temeExistente)
+            {
+                dictionare.Remove(tema);
+            }
+
+            dictionare.Insert(0, new ResourceDictionary
+            {
+                Source = new Uri(caleTema, UriKind.Relative)
+            });
+        }
+
+        private void MeniuTemaLuminoasa_Click(object sender, RoutedEventArgs e)
+            => AplicaTema("Resources/Culori.xaml");
+
+        private void MeniuTemaIntunecata_Click(object sender, RoutedEventArgs e)
+            => AplicaTema("Resources/TemaIntunecata.xaml");
     }
 }
