@@ -8,6 +8,7 @@
 | 08.11 | 3,0 | S3 | `IndicatorStare` (`DependencyProperty` + callback + validare), `AttachedProperties`, comenzi și scurtături, `PreviewKeyDown`/`KeyDown` | Unificarea ștergerii prin `ApplicationCommands.Delete` și evitarea blocării tastelor în câmpurile de text | Visual Studio, asistent IA |
 | 29.11 | 3,0 | S4 | Logo vectorial (`Path`/`Ellipse`), `TransformGroup`, `DoubleAnimationUsingKeyFrames`, `Viewport3D`, `WindowSettings`, capturi și documentație Etapa I | Configurarea centrului de rotație/scalare, sincronizarea specialistului/prețului și alinierea căilor capturilor | Visual Studio, asistent IA |
 | 29.11 | 2,5 | S5 | `Culori.xaml`, `TemaIntunecata.xaml`, `Stiluri.xaml` (stiluri implicite `Button`/`TextBox`, `BasedOn`, `DataTrigger`, `MultiDataTrigger`, `ControlTemplate`), `IValueConverter`, comutare teme/limbi și persistența temei/limbii | Rezolvarea `IOException` la încărcarea `TemaIntunecata.xaml` prin crearea fișierului în `Resources/` și folosirea `DynamicResource` pe proprietățile dependente de temă | Visual Studio, docs MS, asistent IA |
+| 05.12 | 4,0 | S6 | `ViewModelBase`, `RelayCommand`, `MainViewModel` ca `DataContext`, `ObservableCollection`, comenzi `ICommand`, căutare/filtrare prin Binding, `DataTemplate` pentru listă, `IDialogService`, `ICollectionView` (sortare, grupare cu antet), proiect de teste xUnit (14 teste), aducerea ramurii `etapa/s5-stiluri` în ramura S6 | Codul S5 nu ajunsese în `main`; fișierul `.exe` blocat de o instanță rămasă pornită (`MSB3027`) | Visual Studio, docs MS, asistent IA |
 
 ## Reflecții pe etape
 
@@ -45,6 +46,15 @@
 - **Ce a fost mai dificil și cum am rezolvat:** eroarea `IOException` la încărcarea `TemaIntunecata.xaml` și actualizarea completă a culorilor la schimbarea temei; am creat `Resources/TemaIntunecata.xaml`, am înlocuit dicționarul de temă din `MergedDictionaries` și am folosit `DynamicResource` pe elementele vizuale.
 - **Ce aș face diferit:** aș crea de la început toate fișierele de temă și aș verifica toate cheile de culoare înainte de a rula testul de comutare.
 
+### Reflecția etapei S6 (MVVM, colecții și șabloane de date)
+- **Ce am realizat:**
+  - *Minim:* `ViewModelBase` (`INotifyPropertyChanged`, `SetProperty`) și `RelayCommand` implementate manual; `MainViewModel` setat ca `DataContext` al ferestrei; `ObservableCollection<T>` în locul `List<T>`; comenzile `Salvează`, `Editează`, `Șterge` și `Resetează` ca `ICommand` în ViewModel; căutarea și filtrarea legate prin Binding cu `UpdateSourceTrigger=PropertyChanged`; `DataTemplate` pentru elementele listei (pictogramă desenată în XAML, client, serviciu, dată, specialist, preț și stare). Mesajele `MessageBox` au fost mutate într-un serviciu de dialog (`IDialogService` / `DialogService`), iar code-behind-ul ferestrei principale a scăzut de la 525 la 262 de linii și conține doar cod de interfață.
+  - *Mediu:* `ICollectionView` (`CollectionViewSource.GetDefaultView`) pentru filtrare și sortare (prin `SortDescriptions`) și grupare (prin `PropertyGroupDescription`) după stare, serviciu sau specialist, cu antet de grup (`GroupStyle`). Pentru grupul „Stare” am refolosit `ConfirmareTextConverter`, ca antetul să afișeze „Confirmată” / „În așteptare”.
+  - *Avansat:* proiectul de teste xUnit `SalonFrumusete.Tests` cu 14 teste pentru `MainViewModel` (adăugare, editare, ștergere cu și fără confirmare, validarea butonului Salvează, căutare, filtrare, sortare, grupare, resetare), folosind `FakeDialogService` în locul ferestrelor `MessageBox`.
+- **Ce a fost mai dificil și cum am rezolvat:** codul S5 (resurse, stiluri, teme) rămăsese doar pe ramura `etapa/s5-stiluri`, pentru că ultimul commit de documentație S5 fusese făcut direct pe `main`; ramura S6 pornise din acel `main` și nu avea stilurile. Am unit ramura S5 în ramura S6 (`git merge`), fără conflicte, apoi am continuat S6. Tag-ul `v0.6-stiluri` a rămas pe commit-ul de la finalul S4 și nu mai poate fi mutat. O altă problemă a fost eroarea `MSB3027` (fișierul `.exe` blocat de o instanță a aplicației rămasă pornită), rezolvată prin închiderea procesului din Task Manager și un `Rebuild`.
+- **Ce am înțeles nou și unde l-am aplicat:** separarea responsabilităților. ViewModel-ul nu cunoaște controalele ferestrei, iar View-ul se leagă prin Binding la proprietăți și comenzi. Aceeași logică devine verificabilă separat, prin testele xUnit care înlocuiesc `DialogService` cu `FakeDialogService`. Am înțeles și de ce lista din `ListView` se actualizează la adăugare și ștergere prin `ObservableCollection`, dar nu la modificarea unei proprietăți din model (clasa `ProgramareSalon` nu implementează `INotifyPropertyChanged`), motiv pentru care după editare apelez `ProgramariView.Refresh()`.
+- **Ce aș face diferit:** aș face commit-uri mici după fiecare funcționalitate mutată din code-behind și aș folosi de la început ramura corectă pentru documentația fiecărei etape. Aș implementa `INotifyPropertyChanged` în model, ca lista să se actualizeze fără `Refresh()`.
+
 ## Capturi de ecran
 ### Demonstrare Tunneling → Bubbling (S3)
 ![Demonstrare Tunneling și Bubbling în Output](SalonFrumusete/Capturi/etapa1-tunneling-bubbling.png)
@@ -52,12 +62,19 @@
 ### Demonstrare S5 — Stiluri, Data Binding și Teme
 ![Demonstrare S5 Stiluri și Teme](SalonFrumusete/Capturi/etapa2-s5-stiluri-teme.png)
 
+### Demonstrare S6 — MVVM, DataTemplate și grupare
+![Demonstrare S6 MVVM](SalonFrumusete/Capturi/etapa2-s6-mvvm-grupare.png)
+
+### Demonstrare S6 — Teste xUnit (nivel avansat)
+![Teste xUnit S6](SalonFrumusete/Capturi/etapa2-s6-teste-xunit.png)
+
 ## Declarație privind utilizarea IA
 | Data | Instrument | Pentru ce | Ce am modificat eu |
 |------|------------|-----------|--------------------|
 | 08.11 | Asistent IA | Clarificări pentru `DependencyProperty`, `AttachedProperties`, comenzi și rutarea evenimentelor | Am integrat și adaptat codul în proiectul WPF .NET 9 și am testat comportamentul la tastatură și mouse |
 | 29.11 | Asistent IA | Verificarea cerințelor Etapei I, depanare (`Delete`, sortare, comenzi, `WindowSettings`), structură XAML pentru `DespreWindow` (`TransformGroup`, `DoubleAnimationUsingKeyFrames`, `Viewport3D`) și redactare documentație | Am integrat și adaptat codul în proiectul WPF .NET 9, am verificat compilarea și am ajustat textele/capturile conform aplicației mele |
 | 29.11 | Asistent IA | Structură XAML și C# pentru S5 (`Culori.xaml`, `TemaIntunecata.xaml`, `Stiluri.xaml`, `IValueConverter`, `MultiDataTrigger`, `ControlTemplate`, persistență temă/limbă) și redactare jurnal/README | Am integrat și testat codul în proiectul WPF .NET 9, am verificat comutarea temelor/limbilor și am completat captura și evidențele proprii |
+| 05.12 | Asistent IA | Explicarea modelului MVVM, structura `MainViewModel`, `DataTemplate` și `ICollectionView` (filtrare, sortare, grupare), serviciul de dialog, proiectul de teste xUnit, depanarea Git (aducerea ramurii S5 în S6) și redactare jurnal/README | Am integrat codul în proiectul WPF .NET 9, l-am testat la rulare, am ajustat aranjamentul zonei de căutare/filtrare/sortare/grupare, am rulat cele 14 teste xUnit (toate trecute) și am făcut capturile |
 
 ## Fișa de autoevaluare
 | Etapa | Tag creat la | Nr. commit-uri / zile | Nivel atins | Autoevaluare (1–5) | Ce trebuie să mai exersez |
@@ -68,6 +85,6 @@
 | S3 | v0.4-comenzi (08.11.2026) | 4 / 1 | Av | 4 | Stăpânirea comenzilor, `CanExecute` și rutării evenimentelor la susținere |
 | S4 | v0.5-etapa1 (29.11.2026) | 4 / 1 | Av | 4 | Explicarea clară a codului și modificarea rapidă la susținere |
 | S5 | v0.6-stiluri (29.11.2026) | 4 / 1 | Av | 4 | Verificarea completă a cheilor de traducere și a contrastului în temele comutate |
-| S6 | | | | | |
+| S6 | v0.7-mvvm (05.12.2026) | 6 / 1 | Av | 4 | Explicarea legării prin `ICollectionView` și a testelor cu dialog fals; trecerea la `CommunityToolkit.Mvvm` |
 | S7 | | | | | |
 | S8 | | | | | |
