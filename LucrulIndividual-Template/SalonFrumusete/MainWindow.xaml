@@ -352,56 +352,83 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <WrapPanel Grid.Row="0"
-                               Margin="0,0,0,10">
-                        <TextBlock Text="{DynamicResource LblSearch}"
-                                   VerticalAlignment="Center"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource BrushTextPrincipal}"
-                                   Margin="0,0,5,0" />
-                        <TextBox x:Name="txtCautare"
-                                 Text="{Binding TextCautare, UpdateSourceTrigger=PropertyChanged}"
-                                 Width="140"
-                                 Margin="0,0,10,0" />
+                    <Grid Grid.Row="0"
+                          Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
 
-                        <TextBlock Text="{DynamicResource LblFilter}"
+                        <!-- Rândul 1: căutare și filtrare -->
+                        <TextBlock Grid.Row="0"
+                                   Grid.Column="0"
+                                   Text="{DynamicResource LblSearch}"
                                    VerticalAlignment="Center"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource BrushTextPrincipal}"
-                                   Margin="0,0,5,0" />
+                                   Margin="0,0,8,8" />
+                        <TextBox x:Name="txtCautare"
+                                 Grid.Row="0"
+                                 Grid.Column="1"
+                                 Text="{Binding TextCautare, UpdateSourceTrigger=PropertyChanged}"
+                                 Height="30"
+                                 VerticalContentAlignment="Center"
+                                 Margin="0,0,0,8" />
+
+                        <TextBlock Grid.Row="0"
+                                   Grid.Column="3"
+                                   Text="{DynamicResource LblFilter}"
+                                   VerticalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource BrushTextPrincipal}"
+                                   Margin="0,0,8,8" />
                         <ComboBox x:Name="cmbFiltruServiciu"
+                                  Grid.Row="0"
+                                  Grid.Column="4"
                                   ItemsSource="{Binding OptiuniFiltruServiciu}"
                                   SelectedItem="{Binding FiltruServiciu}"
                                   Height="30"
-                                  Width="150"
                                   VerticalContentAlignment="Center"
-                                  Margin="0,0,10,0" />
+                                  Margin="0,0,0,8" />
 
-                        <TextBlock Text="Sortare:"
+                        <!-- Rândul 2: sortare și grupare -->
+                        <TextBlock Grid.Row="1"
+                                   Grid.Column="0"
+                                   Text="Sortare:"
                                    VerticalAlignment="Center"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource BrushTextPrincipal}"
-                                   Margin="0,0,5,0" />
+                                   Margin="0,0,8,0" />
                         <ComboBox x:Name="cmbSortare"
+                                  Grid.Row="1"
+                                  Grid.Column="1"
                                   ItemsSource="{Binding OptiuniSortare}"
                                   SelectedItem="{Binding SortareSelectata}"
                                   Height="30"
-                                  Width="170"
-                                  VerticalContentAlignment="Center"
-                                  Margin="0,0,10,0" />
+                                  VerticalContentAlignment="Center" />
 
-                        <TextBlock Text="Grupare:"
+                        <TextBlock Grid.Row="1"
+                                   Grid.Column="3"
+                                   Text="Grupare:"
                                    VerticalAlignment="Center"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource BrushTextPrincipal}"
-                                   Margin="0,0,5,0" />
+                                   Margin="0,0,8,0" />
                         <ComboBox x:Name="cmbGrupare"
+                                  Grid.Row="1"
+                                  Grid.Column="4"
                                   ItemsSource="{Binding OptiuniGrupare}"
                                   SelectedItem="{Binding GrupareSelectata}"
                                   Height="30"
-                                  Width="140"
                                   VerticalContentAlignment="Center" />
-                    </WrapPanel>
+                    </Grid>
 
                     <ListView x:Name="lstProgramari"
                               Grid.Row="1"
