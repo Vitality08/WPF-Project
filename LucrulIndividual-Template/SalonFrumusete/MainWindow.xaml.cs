@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -17,6 +18,12 @@ namespace SalonFrumusete
         public ObservableCollection<Specialist> Specialisti { get; set; } = new ObservableCollection<Specialist>();
         private ProgramareSalon? programareDeEditat = null;
         private readonly ICollectionView? collectionView;
+
+        private static readonly string CaleFisierTema =
+            Path.Combine(AppContext.BaseDirectory, "tema-s5.txt");
+
+        private static readonly string CaleFisierLimba =
+            Path.Combine(AppContext.BaseDirectory, "limba-s5.txt");
 
         public MainWindow()
         {
@@ -54,6 +61,24 @@ namespace SalonFrumusete
                 if (setari.Top >= SystemParameters.VirtualScreenTop &&
                     setari.Top < SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight - 100)
                     Top = setari.Top;
+            }
+
+            if (IncarcaPreferintaTema() == "Intunecata")
+            {
+                AplicaTema("Resources/TemaIntunecata.xaml");
+            }
+            else
+            {
+                AplicaTema("Resources/Culori.xaml");
+            }
+
+            if (File.Exists(CaleFisierLimba))
+            {
+                var limbaSalvata = File.ReadAllText(CaleFisierLimba).Trim();
+                if (!string.IsNullOrWhiteSpace(limbaSalvata))
+                {
+                    AplicaLimba(limbaSalvata, salveaza: false);
+                }
             }
         }
 
@@ -396,11 +421,13 @@ namespace SalonFrumusete
             }
         }
 
-        private void SchimbaLimba(string caleFisier)
+        private void AplicaLimba(string caleFisier, bool salveaza = true)
         {
             var merged = Application.Current.Resources.MergedDictionaries;
             var dictionarLimbaVechi = merged.FirstOrDefault(d =>
-                d.Source != null && (d.Source.OriginalString.Contains("Ro.xaml") || d.Source.OriginalString.Contains("En.xaml")));
+                d.Source != null &&
+                (d.Source.OriginalString.EndsWith("Ro.xaml", StringComparison.OrdinalIgnoreCase) ||
+                 d.Source.OriginalString.EndsWith("En.xaml", StringComparison.OrdinalIgnoreCase)));
 
             if (dictionarLimbaVechi != null)
             {
@@ -411,10 +438,21 @@ namespace SalonFrumusete
             {
                 Source = new Uri(caleFisier, UriKind.Relative)
             });
+
+            if (salveaza)
+            {
+                try
+                {
+                    File.WriteAllText(CaleFisierLimba, caleFisier);
+                }
+                catch
+                {
+                }
+            }
         }
 
-        private void MeniuRomana_Click(object sender, RoutedEventArgs e) => SchimbaLimba("Resources_Limbi/Ro.xaml");
-        private void MeniuEngleza_Click(object sender, RoutedEventArgs e) => SchimbaLimba("Resources_Limbi/En.xaml");
+        private void MeniuRomana_Click(object sender, RoutedEventArgs e) => AplicaLimba("Resources_Limbi/Ro.xaml");
+        private void MeniuEngleza_Click(object sender, RoutedEventArgs e) => AplicaLimba("Resources_Limbi/En.xaml");
 
         private void lstProgramari_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
@@ -423,5 +461,66 @@ namespace SalonFrumusete
                 BtnEditeaza_Click(sender, new RoutedEventArgs());
             }
         }
+
+        private static void SalveazaPreferintaTema(string numeTema)
+        {
+            try
+            {
+                File.WriteAllText(CaleFisierTema, numeTema);
+            }
+            catch
+            {
+            }
+        }
+
+        private static string IncarcaPreferintaTema()
+        {
+            try
+            {
+                if (File.Exists(CaleFisierTema))
+                {
+                    var val = File.ReadAllText(CaleFisierTema).Trim();
+                    if (val.Equals("Intunecata", StringComparison.OrdinalIgnoreCase))
+                        return "Intunecata";
+                }
+            }
+            catch
+            {
+            }
+
+            return "Luminoasa";
+        }
+
+        private void AplicaTema(string caleTema, string? numeTemaDeSalvat = null)
+        {
+            var dictionare = Application.Current.Resources.MergedDictionaries;
+
+            var temeExistente = dictionare
+                .Where(d => d.Source != null &&
+                            (d.Source.OriginalString.EndsWith("Culori.xaml", StringComparison.OrdinalIgnoreCase) ||
+                             d.Source.OriginalString.EndsWith("TemaIntunecata.xaml", StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+
+            foreach (var tema in temeExistente)
+            {
+                dictionare.Remove(tema);
+            }
+
+            dictionare.Insert(0, new ResourceDictionary
+            {
+                Source = new Uri(caleTema, UriKind.Relative)
+            });
+
+            if (!string.IsNullOrWhiteSpace(numeTemaDeSalvat))
+            {
+                SalveazaPreferintaTema(numeTemaDeSalvat);
+            }
+        }
+
+        private void MeniuTemaLuminoasa_Click(object sender, RoutedEventArgs e)
+            => AplicaTema("Resources/Culori.xaml", "Luminoasa");
+
+        private void MeniuTemaIntunecata_Click(object sender, RoutedEventArgs e)
+            => AplicaTema("Resources/TemaIntunecata.xaml", "Intunecata");
     }
 }

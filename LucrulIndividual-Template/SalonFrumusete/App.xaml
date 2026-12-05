@@ -5,6 +5,8 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Culori.xaml" />
+                <ResourceDictionary Source="Resources/Stiluri.xaml" />
                 <ResourceDictionary Source="Resources_Limbi/Ro.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
