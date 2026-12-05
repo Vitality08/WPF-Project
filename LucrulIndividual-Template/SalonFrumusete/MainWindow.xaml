@@ -4,6 +4,8 @@
         xmlns:ctrl="clr-namespace:SalonFrumusete.Controls"
         xmlns:cmd="clr-namespace:SalonFrumusete.Commands"
         xmlns:conv="clr-namespace:SalonFrumusete.Converters"
+        xmlns:models="clr-namespace:SalonFrumusete.Models"
+        xmlns:vm="clr-namespace:SalonFrumusete.ViewModels"
         Title="{DynamicResource TitleApp}"
         Background="{DynamicResource BrushFundalFereastra}"
         Foreground="{DynamicResource BrushTextPrincipal}"
@@ -17,8 +19,77 @@
         KeyDown="Window_KeyDown"
         WindowStartupLocation="CenterScreen"
         Closing="Window_Closing">
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+
     <Window.Resources>
         <conv:ConfirmareTextConverter x:Key="ConfirmareTextConverter" />
+
+        <!-- Pictograma din fiecare element al listei (desenată în XAML, fără fișier extern) -->
+        <DrawingImage x:Key="PictogramaProgramare">
+            <DrawingImage.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="#FFD81B60"
+                                     Geometry="M0,20 A20,20 0 1 1 40,20 A20,20 0 1 1 0,20 Z" />
+                    <GeometryDrawing Geometry="M12,12 L28,28 M28,12 L12,28">
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="White"
+                                 Thickness="3"
+                                 StartLineCap="Round"
+                                 EndLineCap="Round" />
+                        </GeometryDrawing.Pen>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+
+        <!-- DataTemplate pentru elementele listei: imagine + câmpuri formatate -->
+        <DataTemplate x:Key="SablonProgramare"
+                      DataType="{x:Type models:ProgramareSalon}">
+            <Grid Margin="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Image Grid.Column="0"
+                       Source="{StaticResource PictogramaProgramare}"
+                       Width="38"
+                       Height="38"
+                       Margin="0,0,10,0" />
+
+                <StackPanel Grid.Column="1"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="{Binding NumeClient}"
+                               FontWeight="Bold"
+                               FontSize="14" />
+                    <TextBlock Opacity="0.85">
+                        <Run Text="{Binding Serviciu, Mode=OneWay}" />
+                        <Run Text=" · " />
+                        <Run Text="{Binding DataOra, Mode=OneWay, StringFormat={}{0:dd.MM.yyyy HH:mm}}" />
+                    </TextBlock>
+                    <TextBlock Opacity="0.7"
+                               FontSize="11">
+                        <Run Text="{Binding SpecialistAlocat.Nume, Mode=OneWay}" />
+                        <Run Text=" · " />
+                        <Run Text="{Binding DurataMinute, Mode=OneWay, StringFormat={}{0} min}" />
+                    </TextBlock>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Right">
+                    <TextBlock Text="{Binding Pret, StringFormat={}{0:0.##} MDL}"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Right" />
+                    <TextBlock Text="{Binding EsteConfirmata, Converter={StaticResource ConfirmareTextConverter}}"
+                               FontSize="11"
+                               HorizontalAlignment="Right" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
     </Window.Resources>
 
     <Window.InputBindings>
@@ -173,24 +244,24 @@
                         <TextBlock Text="{DynamicResource LblClient}"
                                    Style="{DynamicResource StilEtichetaCamp}" />
                         <TextBox x:Name="txtNumeClient"
+                                 Text="{Binding NumeClientInput, UpdateSourceTrigger=PropertyChanged}"
                                  ctrl:AttachedProperties.HighlightBackground="#FFF8E1"
                                  Margin="0,0,0,12" />
 
                         <TextBlock Text="{DynamicResource LblService}"
                                    Style="{DynamicResource StilEtichetaCamp}" />
                         <ComboBox x:Name="cmbServiciu"
+                                  ItemsSource="{Binding ServiciiDisponibile}"
+                                  SelectedItem="{Binding ServiciuInput}"
                                   Height="30"
                                   VerticalContentAlignment="Center"
-                                  Margin="0,0,0,12">
-                            <ComboBoxItem Content="Tuns / Coafat" />
-                            <ComboBoxItem Content="Manichiură / Pedichiură" />
-                            <ComboBoxItem Content="Tratament Facial" />
-                            <ComboBoxItem Content="Machiaj Profesional" />
-                        </ComboBox>
+                                  Margin="0,0,0,12" />
 
                         <TextBlock Text="Specialist:"
                                    Style="{DynamicResource StilEtichetaCamp}" />
                         <ComboBox x:Name="cmbSpecialist"
+                                  ItemsSource="{Binding Specialisti}"
+                                  SelectedItem="{Binding SpecialistInput}"
                                   Height="30"
                                   VerticalContentAlignment="Center"
                                   Margin="0,0,0,12" />
@@ -198,6 +269,7 @@
                         <TextBlock Text="{DynamicResource LblDate}"
                                    Style="{DynamicResource StilEtichetaCamp}" />
                         <DatePicker x:Name="dpDataProgramarii"
+                                    SelectedDate="{Binding DataProgramariiInput}"
                                     Height="30"
                                     VerticalContentAlignment="Center"
                                     Margin="0,0,0,12" />
@@ -216,19 +288,21 @@
                                 Maximum="180"
                                 TickFrequency="15"
                                 IsSnapToTickEnabled="True"
-                                Value="30"
+                                Value="{Binding DurataInput}"
                                 Margin="0,0,0,12"
                                 ToolTip="Selectați durata serviciului" />
 
                         <TextBlock Text="Preț (MDL - doar cifre):"
                                    Style="{DynamicResource StilEtichetaCamp}" />
                         <TextBox x:Name="txtPretPersonalizat"
+                                 Text="{Binding PretPersonalizatInput, UpdateSourceTrigger=PropertyChanged}"
                                  ctrl:AttachedProperties.HighlightBackground="#FFF8E1"
                                  PreviewTextInput="PrevizualizareNumar_PreviewTextInput"
                                  ToolTip="Lăsați gol pentru calcul automat (durată × 4) sau introduceți doar cifre"
                                  Margin="0,0,0,12" />
 
                         <CheckBox x:Name="chkConfirmata"
+                                  IsChecked="{Binding ConfirmataInput}"
                                   Content="{DynamicResource ChkConfirmed}"
                                   FontWeight="SemiBold"
                                   Foreground="{DynamicResource BrushTextPrincipal}"
@@ -240,6 +314,7 @@
                                   Margin="0,0,0,15">
                             <StackPanel Margin="0,5,0,0">
                                 <TextBox x:Name="txtObservatii"
+                                         Text="{Binding ObservatiiInput, UpdateSourceTrigger=PropertyChanged}"
                                          Height="60"
                                          AcceptsReturn="True"
                                          TextWrapping="Wrap"
@@ -249,7 +324,7 @@
                         </Expander>
 
                         <Button Content="{DynamicResource BtnSave}"
-                                Click="BtnSalveaza_Click"
+                                Command="{Binding SalveazaCommand}"
                                 Height="38"
                                 ToolTip="Click pentru a salva sau a actualiza programarea curentă" />
                         <Button Content="Adăugare Rapidă"
@@ -277,7 +352,7 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <DockPanel Grid.Row="0"
+                    <WrapPanel Grid.Row="0"
                                Margin="0,0,0,10">
                         <TextBlock Text="{DynamicResource LblSearch}"
                                    VerticalAlignment="Center"
@@ -285,8 +360,8 @@
                                    Foreground="{DynamicResource BrushTextPrincipal}"
                                    Margin="0,0,5,0" />
                         <TextBox x:Name="txtCautare"
+                                 Text="{Binding TextCautare, UpdateSourceTrigger=PropertyChanged}"
                                  Width="140"
-                                 TextChanged="txtCautare_TextChanged"
                                  Margin="0,0,10,0" />
 
                         <TextBlock Text="{DynamicResource LblFilter}"
@@ -295,72 +370,57 @@
                                    Foreground="{DynamicResource BrushTextPrincipal}"
                                    Margin="0,0,5,0" />
                         <ComboBox x:Name="cmbFiltruServiciu"
+                                  ItemsSource="{Binding OptiuniFiltruServiciu}"
+                                  SelectedItem="{Binding FiltruServiciu}"
                                   Height="30"
                                   Width="150"
                                   VerticalContentAlignment="Center"
-                                  SelectionChanged="cmbFiltruServiciu_SelectionChanged">
-                            <ComboBoxItem Content="Toate serviciile"
-                                          IsSelected="True" />
-                            <ComboBoxItem Content="Tuns / Coafat" />
-                            <ComboBoxItem Content="Manichiură / Pedichiură" />
-                            <ComboBoxItem Content="Tratament Facial" />
-                            <ComboBoxItem Content="Machiaj Profesional" />
-                        </ComboBox>
-                    </DockPanel>
+                                  Margin="0,0,10,0" />
+
+                        <TextBlock Text="Sortare:"
+                                   VerticalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource BrushTextPrincipal}"
+                                   Margin="0,0,5,0" />
+                        <ComboBox x:Name="cmbSortare"
+                                  ItemsSource="{Binding OptiuniSortare}"
+                                  SelectedItem="{Binding SortareSelectata}"
+                                  Height="30"
+                                  Width="170"
+                                  VerticalContentAlignment="Center" />
+                    </WrapPanel>
 
                     <ListView x:Name="lstProgramari"
                               Grid.Row="1"
+                              ItemsSource="{Binding ProgramariView}"
+                              SelectedItem="{Binding ProgramareSelectata, Mode=TwoWay}"
+                              ItemTemplate="{StaticResource SablonProgramare}"
+                              HorizontalContentAlignment="Stretch"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                               Background="{DynamicResource BrushFundalCard}"
                               BorderBrush="{DynamicResource BrushBordura}"
                               ItemContainerStyle="{DynamicResource StilRandListaProgramare}"
                               Margin="0,0,0,10"
-                              MouseDoubleClick="lstProgramari_MouseDoubleClick"
-                              GridViewColumnHeader.Click="GridViewColumnHeader_Click">
+                              MouseDoubleClick="lstProgramari_MouseDoubleClick">
                         <ListView.ContextMenu>
                             <ContextMenu>
                                 <MenuItem Header="Șterge programarea selectată"
                                           Command="ApplicationCommands.Delete" />
                             </ContextMenu>
                         </ListView.ContextMenu>
-
-                        <ListView.View>
-                            <GridView>
-                                <GridViewColumn Header="Client"
-                                                DisplayMemberBinding="{Binding NumeClient}"
-                                                Width="120" />
-                                <GridViewColumn Header="Serviciu"
-                                                DisplayMemberBinding="{Binding Serviciu}"
-                                                Width="130" />
-                                <GridViewColumn Header="Data și Ora"
-                                                DisplayMemberBinding="{Binding DataOra, StringFormat={}{0:dd.MM.yyyy HH:mm}}"
-                                                Width="115" />
-                                <GridViewColumn Header="Durată (min)"
-                                                DisplayMemberBinding="{Binding DurataMinute}"
-                                                Width="80" />
-                                <GridViewColumn Header="Preț"
-                                                DisplayMemberBinding="{Binding Pret, StringFormat={}{0:0.##} MDL}"
-                                                Width="80" />
-                                <GridViewColumn Header="Stare"
-                                                DisplayMemberBinding="{Binding EsteConfirmata, Converter={StaticResource ConfirmareTextConverter}}"
-                                                Width="95" />
-                                <GridViewColumn Header="Specialist"
-                                                DisplayMemberBinding="{Binding SpecialistAlocat.Nume}"
-                                                Width="105" />
-                            </GridView>
-                        </ListView.View>
                     </ListView>
 
                     <StackPanel Grid.Row="2"
                                 Orientation="Horizontal"
                                 HorizontalAlignment="Right">
                         <Button Content="{DynamicResource BtnEdit}"
-                                Click="BtnEditeaza_Click"
+                                Command="{Binding EditeazaCommand}"
                                 Width="90"
                                 Height="32"
                                 Margin="0,0,10,0"
                                 ToolTip="Modifică datele programării selectate" />
                         <Button Content="{DynamicResource BtnDelete}"
-                                Command="ApplicationCommands.Delete"
+                                Command="{Binding StergeCommand}"
                                 Width="90"
                                 Height="32"
                                 ToolTip="Șterge programarea selectată din sistem" />
@@ -376,8 +436,7 @@
             <StatusBarItem>
                 <ctrl:IndicatorStare Nivel="75" />
             </StatusBarItem>
-            <StatusBarItem x:Name="stbStatus"
-                           Content="Gata - Sistem Salon de Frumusețe"
+            <StatusBarItem Content="{Binding MesajStatus}"
                            Margin="10,0,0,0" />
             <StatusBarItem HorizontalAlignment="Right"
                            Margin="0,0,10,0">
