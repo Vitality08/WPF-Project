@@ -6,6 +6,7 @@ using System.Linq;
 using System.Windows.Data;
 using System.Windows.Input;
 using SalonFrumusete.Commands;
+using SalonFrumusete.Converters;
 using SalonFrumusete.Models;
 using SalonFrumusete.Services;
 
@@ -15,6 +16,7 @@ namespace SalonFrumusete.ViewModels
     {
         private const string ToateServiciile = "Toate serviciile";
         private const string FaraSortare = "Fără sortare";
+        private const string FaraGrupare = "Fără grupare";
 
         private readonly IDialogService _dialog;
 
@@ -33,6 +35,7 @@ namespace SalonFrumusete.ViewModels
         private string _textCautare = string.Empty;
         private string _filtruServiciu = ToateServiciile;
         private string _sortareSelectata = FaraSortare;
+        private string _gruparaSelectata = FaraGrupare;
         private string _mesajStatus = "Gata - Sistem Salon de Frumusețe";
 
         public ObservableCollection<ProgramareSalon> Programari { get; } = new();
@@ -63,6 +66,14 @@ namespace SalonFrumusete.ViewModels
             "Preț (crescător)",
             "Preț (descrescător)",
             "Durată"
+        };
+
+        public ObservableCollection<string> OptiuniGrupare { get; } = new()
+        {
+            FaraGrupare,
+            "Stare",
+            "Serviciu",
+            "Specialist"
         };
 
         // Lista afișată în ListView: filtrare și sortare prin ICollectionView
@@ -182,6 +193,16 @@ namespace SalonFrumusete.ViewModels
             }
         }
 
+        public string GrupareSelectata
+        {
+            get => _gruparaSelectata;
+            set
+            {
+                if (SetProperty(ref _gruparaSelectata, value))
+                    AplicaGrupare();
+            }
+        }
+
         public string MesajStatus
         {
             get => _mesajStatus;
@@ -231,6 +252,28 @@ namespace SalonFrumusete.ViewModels
                 case "Durată":
                     ProgramariView.SortDescriptions.Add(
                         new SortDescription(nameof(ProgramareSalon.DurataMinute), ListSortDirection.Ascending));
+                    break;
+            }
+        }
+
+        private void AplicaGrupare()
+        {
+            ProgramariView.GroupDescriptions.Clear();
+
+            switch (GrupareSelectata)
+            {
+                case "Stare":
+                    // Convertorul transformă true/false în "Confirmată" / "În așteptare" pentru antetul grupului
+                    ProgramariView.GroupDescriptions.Add(
+                        new PropertyGroupDescription(nameof(ProgramareSalon.EsteConfirmata), new ConfirmareTextConverter()));
+                    break;
+                case "Serviciu":
+                    ProgramariView.GroupDescriptions.Add(
+                        new PropertyGroupDescription(nameof(ProgramareSalon.Serviciu)));
+                    break;
+                case "Specialist":
+                    ProgramariView.GroupDescriptions.Add(
+                        new PropertyGroupDescription($"{nameof(ProgramareSalon.SpecialistAlocat)}.{nameof(Specialist.Nume)}"));
                     break;
             }
         }

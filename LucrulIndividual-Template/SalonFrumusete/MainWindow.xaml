@@ -387,6 +387,19 @@
                                   SelectedItem="{Binding SortareSelectata}"
                                   Height="30"
                                   Width="170"
+                                  VerticalContentAlignment="Center"
+                                  Margin="0,0,10,0" />
+
+                        <TextBlock Text="Grupare:"
+                                   VerticalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource BrushTextPrincipal}"
+                                   Margin="0,0,5,0" />
+                        <ComboBox x:Name="cmbGrupare"
+                                  ItemsSource="{Binding OptiuniGrupare}"
+                                  SelectedItem="{Binding GrupareSelectata}"
+                                  Height="30"
+                                  Width="140"
                                   VerticalContentAlignment="Center" />
                     </WrapPanel>
 
@@ -402,6 +415,28 @@
                               ItemContainerStyle="{DynamicResource StilRandListaProgramare}"
                               Margin="0,0,0,10"
                               MouseDoubleClick="lstProgramari_MouseDoubleClick">
+                        <ListView.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource BrushPrimarInchis}"
+                                                CornerRadius="3"
+                                                Padding="8,3"
+                                                Margin="0,6,0,2">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontWeight="Bold"
+                                                           Foreground="{DynamicResource BrushTextPePrimar}" />
+                                                <TextBlock Text="{Binding ItemCount, StringFormat={} ({0})}"
+                                                           Foreground="{DynamicResource BrushTextPePrimar}"
+                                                           Margin="4,0,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ListView.GroupStyle>
+
                         <ListView.ContextMenu>
                             <ContextMenu>
                                 <MenuItem Header="Șterge programarea selectată"
