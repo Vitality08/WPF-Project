@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
@@ -12,13 +11,24 @@ using SalonFrumusete.Services;
 
 namespace SalonFrumusete.ViewModels
 {
-    public class MainViewModel : ViewModelBase
+    public class MainViewModel : ViewModelBase, IDataErrorInfo
     {
         private const string ToateServiciile = "Toate serviciile";
         private const string FaraSortare = "Fără sortare";
         private const string FaraGrupare = "Fără grupare";
 
+        private static readonly string[] CampuriValidate =
+        {
+            nameof(NumeClientInput),
+            nameof(ServiciuInput),
+            nameof(SpecialistInput),
+            nameof(DurataInput),
+            nameof(PretPersonalizatInput),
+            nameof(ObservatiiInput)
+        };
+
         private readonly IDialogService _dialog;
+        private readonly IProgramareService _date;
 
         private ProgramareSalon? _programareSelectata;
         private ProgramareSalon? _programareInEditare;
@@ -76,7 +86,7 @@ namespace SalonFrumusete.ViewModels
             "Specialist"
         };
 
-        // Lista afișată în ListView: filtrare și sortare prin ICollectionView
+        // Lista afișată în ListView: filtrare, sortare și grupare prin ICollectionView
         public ICollectionView ProgramariView { get; }
 
         public ICommand SalveazaCommand { get; }
@@ -84,21 +94,21 @@ namespace SalonFrumusete.ViewModels
         public ICommand StergeCommand { get; }
         public ICommand ReseteazaCommand { get; }
 
-        public MainViewModel() : this(new DialogService())
+        public MainViewModel() : this(new DialogService(), new ProgramareService())
         {
         }
 
-        public MainViewModel(IDialogService dialog)
+        public MainViewModel(IDialogService dialog, IProgramareService date)
         {
             _dialog = dialog;
+            _date = date;
 
-            InitializeazaDateDeTest();
+            IncarcaDate();
 
             ProgramariView = CollectionViewSource.GetDefaultView(Programari);
             ProgramariView.Filter = FiltreazaProgramare;
 
-            SalveazaCommand = new RelayCommand(_ => SalveazaProgramare(),
-                _ => !string.IsNullOrWhiteSpace(NumeClientInput));
+            SalveazaCommand = new RelayCommand(_ => SalveazaProgramare(), _ => EsteValid);
             EditeazaCommand = new RelayCommand(_ => IncarcaInFormular(ProgramareSelectata!),
                 _ => ProgramareSelectata != null);
             StergeCommand = new RelayCommand(_ => StergeProgramareSelectata(),
@@ -115,22 +125,36 @@ namespace SalonFrumusete.ViewModels
             set => SetProperty(ref _programareSelectata, value);
         }
 
+        // ----- Câmpurile formularului (cu validare) -----
+
         public string NumeClientInput
         {
             get => _numeClientInput;
-            set => SetProperty(ref _numeClientInput, value);
+            set
+            {
+                if (SetProperty(ref _numeClientInput, value))
+                    NotificaValidarea();
+            }
         }
 
         public string? ServiciuInput
         {
             get => _serviciuInput;
-            set => SetProperty(ref _serviciuInput, value);
+            set
+            {
+                if (SetProperty(ref _serviciuInput, value))
+                    NotificaValidarea();
+            }
         }
 
         public Specialist? SpecialistInput
         {
             get => _specialistInput;
-            set => SetProperty(ref _specialistInput, value);
+            set
+            {
+                if (SetProperty(ref _specialistInput, value))
+                    NotificaValidarea();
+            }
         }
 
         public DateTime? DataProgramariiInput
@@ -142,13 +166,21 @@ namespace SalonFrumusete.ViewModels
         public double DurataInput
         {
             get => _durataInput;
-            set => SetProperty(ref _durataInput, value);
+            set
+            {
+                if (SetProperty(ref _durataInput, value))
+                    NotificaValidarea();
+            }
         }
 
         public string PretPersonalizatInput
         {
             get => _pretPersonalizatInput;
-            set => SetProperty(ref _pretPersonalizatInput, value);
+            set
+            {
+                if (SetProperty(ref _pretPersonalizatInput, value))
+                    NotificaValidarea();
+            }
         }
 
         public bool ConfirmataInput
@@ -160,8 +192,14 @@ namespace SalonFrumusete.ViewModels
         public string ObservatiiInput
         {
             get => _observatiiInput;
-            set => SetProperty(ref _observatiiInput, value);
+            set
+            {
+                if (SetProperty(ref _observatiiInput, value))
+                    NotificaValidarea();
+            }
         }
+
+        // ----- Căutare, filtrare, sortare, grupare -----
 
         public string TextCautare
         {
@@ -208,6 +246,73 @@ namespace SalonFrumusete.ViewModels
             get => _mesajStatus;
             set => SetProperty(ref _mesajStatus, value);
         }
+
+        // ----- Validarea datelor (IDataErrorInfo) -----
+
+        public string Error => string.Empty;
+
+        public string this[string numeProprietate] => numeProprietate switch
+        {
+            nameof(NumeClientInput) => ValideazaNume(),
+            nameof(ServiciuInput) => string.IsNullOrWhiteSpace(ServiciuInput) ? "Alegeți serviciul." : string.Empty,
+            nameof(SpecialistInput) => SpecialistInput == null ? "Alegeți specialistul." : string.Empty,
+            nameof(DurataInput) => DurataInput < 15 || DurataInput > 180
+                ? "Durata trebuie să fie între 15 și 180 de minute."
+                : string.Empty,
+            nameof(PretPersonalizatInput) => ValideazaPretul(),
+            nameof(ObservatiiInput) => (ObservatiiInput ?? string.Empty).Length > 200
+                ? "Observațiile pot avea cel mult 200 de caractere."
+                : string.Empty,
+            _ => string.Empty
+        };
+
+        public bool EsteValid => CampuriValidate.All(camp => string.IsNullOrEmpty(this[camp]));
+
+        // Mesajele afișate lângă câmpuri
+        public string EroareNumeClient => this[nameof(NumeClientInput)];
+        public string EroarePret => this[nameof(PretPersonalizatInput)];
+        public string EroareObservatii => this[nameof(ObservatiiInput)];
+
+        private string ValideazaNume()
+        {
+            string nume = (NumeClientInput ?? string.Empty).Trim();
+
+            if (nume.Length == 0)
+                return "Numele clientului este obligatoriu.";
+            if (nume.Length < 2)
+                return "Numele trebuie să aibă cel puțin 2 caractere.";
+            if (nume.Length > 50)
+                return "Numele poate avea cel mult 50 de caractere.";
+
+            return string.Empty;
+        }
+
+        private string ValideazaPretul()
+        {
+            string text = (PretPersonalizatInput ?? string.Empty).Trim();
+
+            if (text.Length == 0)
+                return string.Empty; // gol = preț calculat automat (durată x 4)
+
+            if (!decimal.TryParse(text, out decimal pret))
+                return "Prețul trebuie să fie un număr.";
+            if (pret <= 0)
+                return "Prețul trebuie să fie mai mare decât 0.";
+            if (pret > 100000)
+                return "Prețul nu poate depăși 100000 MDL.";
+
+            return string.Empty;
+        }
+
+        private void NotificaValidarea()
+        {
+            OnPropertyChanged(nameof(EroareNumeClient));
+            OnPropertyChanged(nameof(EroarePret));
+            OnPropertyChanged(nameof(EroareObservatii));
+            OnPropertyChanged(nameof(EsteValid));
+        }
+
+        // ----- Filtrare, sortare, grupare -----
 
         private bool FiltreazaProgramare(object element)
         {
@@ -278,11 +383,43 @@ namespace SalonFrumusete.ViewModels
             }
         }
 
+        // ----- Operațiile cu baza de date (CRUD) -----
+
+        // Rulează o operație cu baza de date; excepțiile sunt prinse și afișate prietenos
+        private bool Executa(Action operatie, string mesajEroare)
+        {
+            try
+            {
+                operatie();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _dialog.Atentie($"{mesajEroare}\n\nDetalii: {ex.GetBaseException().Message}", "Eroare bază de date");
+                MesajStatus = mesajEroare;
+                return false;
+            }
+        }
+
+        private void IncarcaDate()
+        {
+            Executa(() =>
+            {
+                _date.InitializeazaBaza();
+
+                foreach (var specialist in _date.CitesteSpecialisti())
+                    Specialisti.Add(specialist);
+
+                foreach (var programare in _date.CitesteProgramari())
+                    Programari.Add(programare);
+            }, "Nu s-au putut încărca datele din baza de date.");
+        }
+
         private void SalveazaProgramare()
         {
-            if (string.IsNullOrWhiteSpace(NumeClientInput))
+            if (!EsteValid)
             {
-                _dialog.Atentie("Introduceți numele clientului!", "Atenție");
+                _dialog.Atentie("Corectați câmpurile marcate înainte de a salva.", "Date invalide");
                 return;
             }
 
@@ -291,16 +428,14 @@ namespace SalonFrumusete.ViewModels
                 ? pretIntrodus
                 : durata * 4m;
 
-            string serviciu = string.IsNullOrWhiteSpace(ServiciuInput) ? ServiciiDisponibile[0] : ServiciuInput;
+            string serviciu = ServiciuInput!;
             DateTime dataOra = DataProgramariiInput ?? DateTime.Now;
-            Specialist specialist = SpecialistInput ?? Specialisti.First();
+            Specialist specialist = SpecialistInput!;
 
             if (_programareInEditare == null)
             {
-                int idNou = Programari.Count > 0 ? Programari.Max(x => x.Id) + 1 : 1;
                 var noua = new ProgramareSalon
                 {
-                    Id = idNou,
                     NumeClient = NumeClientInput.Trim(),
                     Serviciu = serviciu,
                     DataOra = dataOra,
@@ -308,8 +443,12 @@ namespace SalonFrumusete.ViewModels
                     Pret = pret,
                     EsteConfirmata = ConfirmataInput,
                     SpecialistAlocat = specialist,
+                    SpecialistId = specialist.Id,
                     Observatii = ObservatiiInput
                 };
+
+                if (!Executa(() => _date.Adauga(noua), "Nu s-a putut salva programarea în baza de date."))
+                    return;
 
                 Programari.Add(noua);
                 _dialog.Informare("Programare adăugată cu succes!", "Succes");
@@ -318,14 +457,34 @@ namespace SalonFrumusete.ViewModels
             }
             else
             {
-                _programareInEditare.NumeClient = NumeClientInput.Trim();
-                _programareInEditare.Serviciu = serviciu;
-                _programareInEditare.DataOra = dataOra;
-                _programareInEditare.DurataMinute = durata;
-                _programareInEditare.Pret = pret;
-                _programareInEditare.EsteConfirmata = ConfirmataInput;
-                _programareInEditare.SpecialistAlocat = specialist;
-                _programareInEditare.Observatii = ObservatiiInput;
+                var modificata = new ProgramareSalon
+                {
+                    Id = _programareInEditare.Id,
+                    NumeClient = NumeClientInput.Trim(),
+                    Telefon = _programareInEditare.Telefon,
+                    Serviciu = serviciu,
+                    DataOra = dataOra,
+                    DurataMinute = durata,
+                    Pret = pret,
+                    EsteConfirmata = ConfirmataInput,
+                    SpecialistAlocat = specialist,
+                    SpecialistId = specialist.Id,
+                    Observatii = ObservatiiInput
+                };
+
+                if (!Executa(() => _date.Modifica(modificata), "Nu s-a putut actualiza programarea în baza de date."))
+                    return;
+
+                // Baza de date a fost actualizată; sincronizăm și obiectul afișat în listă
+                _programareInEditare.NumeClient = modificata.NumeClient;
+                _programareInEditare.Serviciu = modificata.Serviciu;
+                _programareInEditare.DataOra = modificata.DataOra;
+                _programareInEditare.DurataMinute = modificata.DurataMinute;
+                _programareInEditare.Pret = modificata.Pret;
+                _programareInEditare.EsteConfirmata = modificata.EsteConfirmata;
+                _programareInEditare.SpecialistAlocat = modificata.SpecialistAlocat;
+                _programareInEditare.SpecialistId = modificata.SpecialistId;
+                _programareInEditare.Observatii = modificata.Observatii;
 
                 // Modelul nu notifică schimbările proprietăților, deci reîmprospătăm lista
                 ProgramariView.Refresh();
@@ -370,6 +529,9 @@ namespace SalonFrumusete.ViewModels
             if (!confirmat)
                 return;
 
+            if (!Executa(() => _date.Sterge(deSters), "Nu s-a putut șterge programarea din baza de date."))
+                return;
+
             if (ReferenceEquals(_programareInEditare, deSters))
                 ReseteazaFormularul();
 
@@ -382,7 +544,7 @@ namespace SalonFrumusete.ViewModels
         {
             _programareInEditare = null;
             NumeClientInput = string.Empty;
-            ServiciuInput = null;
+            ServiciuInput = ServiciiDisponibile.FirstOrDefault();
             SpecialistInput = Specialisti.FirstOrDefault();
             DataProgramariiInput = null;
             DurataInput = 30;
@@ -390,36 +552,6 @@ namespace SalonFrumusete.ViewModels
             ConfirmataInput = false;
             ObservatiiInput = string.Empty;
             MesajStatus = "Formular resetat (Esc).";
-        }
-
-        private void InitializeazaDateDeTest()
-        {
-            var s1 = new Specialist { Id = 1, Nume = "Elena Popescu", Specializare = "Hair Stylist" };
-            var s2 = new Specialist { Id = 2, Nume = "Maria Ionescu", Specializare = "Manichiuristă" };
-            var s3 = new Specialist { Id = 3, Nume = "Andreea Dobre", Specializare = "Cosmeticiană / Make-up" };
-
-            Specialisti.Add(s1);
-            Specialisti.Add(s2);
-            Specialisti.Add(s3);
-
-            var initiale = new List<ProgramareSalon>
-            {
-                new() { Id = 1, NumeClient = "Victoria Lungu", Serviciu = "Tuns / Coafat", DataOra = DateTime.Now.AddDays(1), DurataMinute = 45, Pret = 350, SpecialistAlocat = s1, Observatii = "Client fidel" },
-                new() { Id = 2, NumeClient = "Dumitru Rusu", Serviciu = "Manichiură / Pedichiură", DataOra = DateTime.Now.AddDays(2), DurataMinute = 60, Pret = 250, SpecialistAlocat = s2, Observatii = "Simplu" },
-                new() { Id = 3, NumeClient = "Cristina Ciobanu", Serviciu = "Tratament Facial", DataOra = DateTime.Now.AddDays(3), DurataMinute = 90, Pret = 600, SpecialistAlocat = s3, Observatii = "Ten sensibil" },
-                new() { Id = 4, NumeClient = "Ion Creangă", Serviciu = "Machiaj Profesional", DataOra = DateTime.Now.AddDays(4), DurataMinute = 120, Pret = 800, SpecialistAlocat = s3, Observatii = "Eveniment" },
-                new() { Id = 5, NumeClient = "Alina Răileanu", Serviciu = "Tuns / Coafat", DataOra = DateTime.Now.AddDays(5), DurataMinute = 60, Pret = 400, SpecialistAlocat = s1, Observatii = "Fără vopsit" },
-                new() { Id = 6, NumeClient = "Sergiu Munteanu", Serviciu = "Manichiură / Pedichiură", DataOra = DateTime.Now.AddDays(6), DurataMinute = 50, Pret = 220, SpecialistAlocat = s2, Observatii = "Clasic" },
-                new() { Id = 7, NumeClient = "Natalia Codreanu", Serviciu = "Tratament Facial", DataOra = DateTime.Now.AddDays(7), DurataMinute = 75, Pret = 550, SpecialistAlocat = s3, Observatii = "Hidratare" },
-                new() { Id = 8, NumeClient = "Radu Călugăru", Serviciu = "Tuns / Coafat", DataOra = DateTime.Now.AddDays(8), DurataMinute = 30, Pret = 200, SpecialistAlocat = s1, Observatii = "Tuns scurt" },
-                new() { Id = 9, NumeClient = "Olga Bivol", Serviciu = "Machiaj Profesional", DataOra = DateTime.Now.AddDays(9), DurataMinute = 90, Pret = 750, SpecialistAlocat = s3, Observatii = "De seară" },
-                new() { Id = 10, NumeClient = "Valeriu Gurschi", Serviciu = "Manichiură / Pedichiură", DataOra = DateTime.Now.AddDays(10), DurataMinute = 60, Pret = 280, SpecialistAlocat = s2, Observatii = "Medicală" }
-            };
-
-            foreach (var p in initiale)
-            {
-                Programari.Add(p);
-            }
         }
     }
 }

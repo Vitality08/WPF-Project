@@ -244,15 +244,20 @@
                         <TextBlock Text="{DynamicResource LblClient}"
                                    Style="{DynamicResource StilEtichetaCamp}" />
                         <TextBox x:Name="txtNumeClient"
-                                 Text="{Binding NumeClientInput, UpdateSourceTrigger=PropertyChanged}"
+                                 Text="{Binding NumeClientInput, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                  ctrl:AttachedProperties.HighlightBackground="#FFF8E1"
                                  Margin="0,0,0,12" />
+                        <TextBlock Text="{Binding EroareNumeClient}"
+                                   Foreground="#FFC62828"
+                                   FontSize="11"
+                                   TextWrapping="Wrap"
+                                   Margin="0,-8,0,8" />
 
                         <TextBlock Text="{DynamicResource LblService}"
                                    Style="{DynamicResource StilEtichetaCamp}" />
                         <ComboBox x:Name="cmbServiciu"
                                   ItemsSource="{Binding ServiciiDisponibile}"
-                                  SelectedItem="{Binding ServiciuInput}"
+                                  SelectedItem="{Binding ServiciuInput, ValidatesOnDataErrors=True}"
                                   Height="30"
                                   VerticalContentAlignment="Center"
                                   Margin="0,0,0,12" />
@@ -261,7 +266,7 @@
                                    Style="{DynamicResource StilEtichetaCamp}" />
                         <ComboBox x:Name="cmbSpecialist"
                                   ItemsSource="{Binding Specialisti}"
-                                  SelectedItem="{Binding SpecialistInput}"
+                                  SelectedItem="{Binding SpecialistInput, ValidatesOnDataErrors=True}"
                                   Height="30"
                                   VerticalContentAlignment="Center"
                                   Margin="0,0,0,12" />
@@ -295,11 +300,16 @@
                         <TextBlock Text="Preț (MDL - doar cifre):"
                                    Style="{DynamicResource StilEtichetaCamp}" />
                         <TextBox x:Name="txtPretPersonalizat"
-                                 Text="{Binding PretPersonalizatInput, UpdateSourceTrigger=PropertyChanged}"
+                                 Text="{Binding PretPersonalizatInput, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                  ctrl:AttachedProperties.HighlightBackground="#FFF8E1"
                                  PreviewTextInput="PrevizualizareNumar_PreviewTextInput"
                                  ToolTip="Lăsați gol pentru calcul automat (durată × 4) sau introduceți doar cifre"
                                  Margin="0,0,0,12" />
+                        <TextBlock Text="{Binding EroarePret}"
+                                   Foreground="#FFC62828"
+                                   FontSize="11"
+                                   TextWrapping="Wrap"
+                                   Margin="0,-8,0,8" />
 
                         <CheckBox x:Name="chkConfirmata"
                                   IsChecked="{Binding ConfirmataInput}"
@@ -314,12 +324,17 @@
                                   Margin="0,0,0,15">
                             <StackPanel Margin="0,5,0,0">
                                 <TextBox x:Name="txtObservatii"
-                                         Text="{Binding ObservatiiInput, UpdateSourceTrigger=PropertyChanged}"
+                                         Text="{Binding ObservatiiInput, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                          Height="60"
                                          AcceptsReturn="True"
                                          TextWrapping="Wrap"
                                          Padding="5"
                                          VerticalContentAlignment="Top" />
+                                <TextBlock Text="{Binding EroareObservatii}"
+                                           Foreground="#FFC62828"
+                                           FontSize="11"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,0,0" />
                             </StackPanel>
                         </Expander>
 

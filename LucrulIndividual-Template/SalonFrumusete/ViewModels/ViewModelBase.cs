@@ -15,8 +15,14 @@ namespace SalonFrumusete.ViewModels
                 return false;
 
             camp = valoare;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(numeProprietate));
+            OnPropertyChanged(numeProprietate);
             return true;
+        }
+
+        // Permite anunțarea manuală a unei proprietăți calculate (de exemplu mesajele de eroare)
+        protected void OnPropertyChanged([CallerMemberName] string? numeProprietate = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(numeProprietate));
         }
     }
 }
