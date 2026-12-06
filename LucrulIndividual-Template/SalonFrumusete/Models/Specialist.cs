@@ -5,6 +5,7 @@ namespace SalonFrumusete.Models
     public class Specialist
     {
         public int Id { get; set; }
+        public string Telefon { get; set; } = string.Empty;
         public string Nume { get; set; } = string.Empty;
         public string Specializare { get; set; } = string.Empty;
 

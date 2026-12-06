@@ -1,16 +1,16 @@
 ﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using SalonFrumusete.Models;
 
 namespace SalonFrumusete.Services
 {
-    // Contractul accesului la date: ViewModel-ul cunoaște doar această interfață, nu EF Core
     public interface IProgramareService
     {
-        void InitializeazaBaza();
-        List<Specialist> CitesteSpecialisti();
-        List<ProgramareSalon> CitesteProgramari();
-        void Adauga(ProgramareSalon programare);
-        void Modifica(ProgramareSalon programare);
-        void Sterge(ProgramareSalon programare);
+        Task InitializeazaBazaAsync();
+        Task<List<Specialist>> CitesteSpecialistiAsync();
+        Task<List<ProgramareSalon>> CitesteProgramariAsync();
+        Task AdaugaAsync(ProgramareSalon programare);
+        Task ModificaAsync(ProgramareSalon programare);
+        Task StergeAsync(ProgramareSalon programare);
     }
 }

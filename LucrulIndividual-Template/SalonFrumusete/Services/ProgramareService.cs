@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using SalonFrumusete.Data;
 using SalonFrumusete.Models;
@@ -9,73 +10,71 @@ namespace SalonFrumusete.Services
 {
     public class ProgramareService : IProgramareService
     {
-        // Creează baza (dacă nu există) și o populează cu datele inițiale (dacă este goală)
-        public void InitializeazaBaza()
+        public async Task InitializeazaBazaAsync()
         {
-            using var db = new AppDbContext();
-            db.Database.EnsureCreated();
+            await using var db = new AppDbContext();
+            await db.Database.MigrateAsync();
 
-            if (!db.Specialisti.Any())
+            if (!await db.Specialisti.AnyAsync())
             {
                 var (specialisti, programari) = DateInitiale.Creeaza();
-                db.Specialisti.AddRange(specialisti);
-                db.Programari.AddRange(programari);
-                db.SaveChanges();
+                await db.Specialisti.AddRangeAsync(specialisti);
+                await db.Programari.AddRangeAsync(programari);
+                await db.SaveChangesAsync();
             }
         }
 
-        public List<Specialist> CitesteSpecialisti()
+        public async Task<List<Specialist>> CitesteSpecialistiAsync()
         {
-            using var db = new AppDbContext();
-            return db.Specialisti.AsNoTracking().OrderBy(s => s.Id).ToList();
+            await using var db = new AppDbContext();
+            return await db.Specialisti.AsNoTracking().OrderBy(s => s.Id).ToListAsync();
         }
 
-        public List<ProgramareSalon> CitesteProgramari()
+        public async Task<List<ProgramareSalon>> CitesteProgramariAsync()
         {
-            using var db = new AppDbContext();
-            return db.Programari
+            await using var db = new AppDbContext();
+            return await db.Programari
                 .Include(p => p.SpecialistAlocat)
                 .AsNoTracking()
                 .OrderBy(p => p.Id)
-                .ToList();
+                .ToListAsync();
         }
 
-        public void Adauga(ProgramareSalon programare)
+        public async Task AdaugaAsync(ProgramareSalon programare)
         {
-            using var db = new AppDbContext();
+            await using var db = new AppDbContext();
 
             var entitate = new ProgramareSalon();
             CopiazaValorile(programare, entitate);
 
-            db.Programari.Add(entitate);
-            db.SaveChanges();
+            await db.Programari.AddAsync(entitate);
+            await db.SaveChangesAsync();
 
-            // Id-ul este generat de baza de date; îl transmitem obiectului din interfață
             programare.Id = entitate.Id;
             programare.SpecialistId = entitate.SpecialistId;
         }
 
-        public void Modifica(ProgramareSalon programare)
+        public async Task ModificaAsync(ProgramareSalon programare)
         {
-            using var db = new AppDbContext();
+            await using var db = new AppDbContext();
 
-            var existenta = db.Programari.Find(programare.Id)
+            var existenta = await db.Programari.FindAsync(programare.Id)
                 ?? throw new InvalidOperationException("Programarea nu mai există în baza de date.");
 
             CopiazaValorile(programare, existenta);
-            db.SaveChanges();
+            await db.SaveChangesAsync();
         }
 
-        public void Sterge(ProgramareSalon programare)
+        public async Task StergeAsync(ProgramareSalon programare)
         {
-            using var db = new AppDbContext();
+            await using var db = new AppDbContext();
 
-            var existenta = db.Programari.Find(programare.Id);
+            var existenta = await db.Programari.FindAsync(programare.Id);
             if (existenta == null)
                 return;
 
             db.Programari.Remove(existenta);
-            db.SaveChanges();
+            await db.SaveChangesAsync();
         }
 
         private static void CopiazaValorile(ProgramareSalon sursa, ProgramareSalon destinatie)

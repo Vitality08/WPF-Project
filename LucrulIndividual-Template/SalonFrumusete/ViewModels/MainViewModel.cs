@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Data;
 using System.Windows.Input;
 using SalonFrumusete.Commands;
@@ -41,6 +42,7 @@ namespace SalonFrumusete.ViewModels
         private string _sortareSelectata = FaraSortare;
         private string _gruparaSelectata = FaraGrupare;
         private string _mesajStatus = "Gata - Sistem Salon de Frumusețe";
+        private bool _esteOcupat;
 
         public ObservableCollection<ProgramareSalon> Programari { get; } = new();
         public ObservableCollection<Specialist> Specialisti { get; } = new();
@@ -96,20 +98,30 @@ namespace SalonFrumusete.ViewModels
             _dialog = dialog;
             _date = date;
 
-            IncarcaDate();
-
             ProgramariView = CollectionViewSource.GetDefaultView(Programari);
             ProgramariView.Filter = FiltreazaProgramare;
 
-            SalveazaCommand = new RelayCommand(_ => SalveazaProgramare(), _ => EsteValid);
+            SalveazaCommand = new RelayCommand(_ => _ = SalveazaProgramareAsync(), _ => EsteValid && !EsteOcupat);
             EditeazaCommand = new RelayCommand(_ => IncarcaInFormular(ProgramareSelectata!),
-                _ => ProgramareSelectata != null);
-            StergeCommand = new RelayCommand(_ => StergeProgramareSelectata(),
-                _ => ProgramareSelectata != null);
-            ReseteazaCommand = new RelayCommand(_ => ReseteazaFormularul());
+                _ => ProgramareSelectata != null && !EsteOcupat);
+            StergeCommand = new RelayCommand(_ => _ = StergeProgramareSelectataAsync(),
+                _ => ProgramareSelectata != null && !EsteOcupat);
+            ReseteazaCommand = new RelayCommand(_ => ReseteazaFormularul(), _ => !EsteOcupat);
 
             ReseteazaFormularul();
             MesajStatus = "Gata - Sistem Salon de Frumusețe";
+
+            _ = IncarcaDateAsync();
+        }
+
+        public bool EsteOcupat
+        {
+            get => _esteOcupat;
+            set
+            {
+                if (SetProperty(ref _esteOcupat, value))
+                    CommandManager.InvalidateRequerySuggested();
+            }
         }
 
         public ProgramareSalon? ProgramareSelectata
@@ -285,17 +297,17 @@ namespace SalonFrumusete.ViewModels
 
         private void ValideazaToateCampurile()
         {
-            ValideazaProprietate(nameof(NumeClientInput), notificaDoarLaFinal: true);
-            ValideazaProprietate(nameof(TelefonInput), notificaDoarLaFinal: true);
-            ValideazaProprietate(nameof(ServiciuInput), notificaDoarLaFinal: true);
-            ValideazaProprietate(nameof(SpecialistInput), notificaDoarLaFinal: true);
-            ValideazaProprietate(nameof(DataProgramariiInput), notificaDoarLaFinal: true);
-            ValideazaProprietate(nameof(DurataInput), notificaDoarLaFinal: true);
-            ValideazaProprietate(nameof(PretPersonalizatInput), notificaDoarLaFinal: true);
-            ValideazaProprietate(nameof(ObservatiiInput), notificaDoarLaFinal: false);
+            ValideazaProprietate(nameof(NumeClientInput), notificaLaFinal: false);
+            ValideazaProprietate(nameof(TelefonInput), notificaLaFinal: false);
+            ValideazaProprietate(nameof(ServiciuInput), notificaLaFinal: false);
+            ValideazaProprietate(nameof(SpecialistInput), notificaLaFinal: false);
+            ValideazaProprietate(nameof(DataProgramariiInput), notificaLaFinal: false);
+            ValideazaProprietate(nameof(DurataInput), notificaLaFinal: false);
+            ValideazaProprietate(nameof(PretPersonalizatInput), notificaLaFinal: false);
+            ValideazaProprietate(nameof(ObservatiiInput), notificaLaFinal: true);
         }
 
-        private void ValideazaProprietate(string propertyName, bool notificaDoarLaFinal = false)
+        private void ValideazaProprietate(string propertyName, bool notificaLaFinal = true)
         {
             var eroriNoi = propertyName switch
             {
@@ -317,16 +329,7 @@ namespace SalonFrumusete.ViewModels
 
             ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(propertyName));
 
-            if (!notificaDoarLaFinal)
-            {
-                OnPropertyChanged(nameof(HasErrors));
-                OnPropertyChanged(nameof(EsteValid));
-                OnPropertyChanged(nameof(EroareNumeClient));
-                OnPropertyChanged(nameof(EroareTelefon));
-                OnPropertyChanged(nameof(EroarePret));
-                OnPropertyChanged(nameof(EroareObservatii));
-            }
-            else if (propertyName == nameof(ObservatiiInput))
+            if (notificaLaFinal)
             {
                 OnPropertyChanged(nameof(HasErrors));
                 OnPropertyChanged(nameof(EsteValid));
@@ -510,13 +513,14 @@ namespace SalonFrumusete.ViewModels
             }
         }
 
-        // ----- Operațiile cu baza de date (CRUD) prin IProgramareService -----
+        // ----- Operațiile asincrone cu baza de date prin IProgramareService -----
 
-        private bool Executa(Action operatie, string mesajEroare)
+        private async Task<bool> ExecutaAsync(Func<Task> operatie, string mesajEroare)
         {
             try
             {
-                operatie();
+                EsteOcupat = true;
+                await operatie();
                 return true;
             }
             catch (Exception ex)
@@ -525,23 +529,34 @@ namespace SalonFrumusete.ViewModels
                 MesajStatus = mesajEroare;
                 return false;
             }
+            finally
+            {
+                EsteOcupat = false;
+            }
         }
 
-        private void IncarcaDate()
+        private async Task IncarcaDateAsync()
         {
-            Executa(() =>
+            await ExecutaAsync(async () =>
             {
-                _date.InitializeazaBaza();
+                await _date.InitializeazaBazaAsync();
 
-                foreach (var specialist in _date.CitesteSpecialisti())
+                var specialisti = await _date.CitesteSpecialistiAsync();
+                Specialisti.Clear();
+                foreach (var specialist in specialisti)
                     Specialisti.Add(specialist);
 
-                foreach (var programare in _date.CitesteProgramari())
+                var programari = await _date.CitesteProgramariAsync();
+                Programari.Clear();
+                foreach (var programare in programari)
                     Programari.Add(programare);
+
+                SpecialistInput ??= Specialisti.FirstOrDefault();
+                ValideazaProprietate(nameof(SpecialistInput));
             }, "Nu s-au putut încărca datele din baza de date.");
         }
 
-        private void SalveazaProgramare()
+        private async Task SalveazaProgramareAsync()
         {
             ValideazaToateCampurile();
 
@@ -578,7 +593,7 @@ namespace SalonFrumusete.ViewModels
                     Observatii = observatii
                 };
 
-                if (!Executa(() => _date.Adauga(noua), "Nu s-a putut salva programarea în baza de date."))
+                if (!await ExecutaAsync(() => _date.AdaugaAsync(noua), "Nu s-a putut salva programarea în baza de date."))
                     return;
 
                 Programari.Add(noua);
@@ -603,28 +618,12 @@ namespace SalonFrumusete.ViewModels
                     Observatii = observatii
                 };
 
-                if (!Executa(() => _date.Modifica(modificata), "Nu s-a putut actualiza programarea în baza de date."))
+                if (!await ExecutaAsync(() => _date.ModificaAsync(modificata), "Nu s-a putut actualiza programarea în baza de date."))
                     return;
 
                 int index = Programari.IndexOf(_programareInEditare);
                 if (index >= 0)
-                {
                     Programari[index] = modificata;
-                }
-                else
-                {
-                    _programareInEditare.NumeClient = modificata.NumeClient;
-                    _programareInEditare.Telefon = modificata.Telefon;
-                    _programareInEditare.Serviciu = modificata.Serviciu;
-                    _programareInEditare.DataOra = modificata.DataOra;
-                    _programareInEditare.DurataMinute = modificata.DurataMinute;
-                    _programareInEditare.Pret = modificata.Pret;
-                    _programareInEditare.EsteConfirmata = modificata.EsteConfirmata;
-                    _programareInEditare.SpecialistAlocat = modificata.SpecialistAlocat;
-                    _programareInEditare.SpecialistId = modificata.SpecialistId;
-                    _programareInEditare.Observatii = modificata.Observatii;
-                    ProgramariView.Refresh();
-                }
 
                 _dialog.Informare("Programare modificată cu succes!", "Succes");
                 ReseteazaFormularul();
@@ -654,7 +653,7 @@ namespace SalonFrumusete.ViewModels
             MesajStatus = $"Editare: {p.NumeClient}.";
         }
 
-        private void StergeProgramareSelectata()
+        private async Task StergeProgramareSelectataAsync()
         {
             if (ProgramareSelectata == null)
                 return;
@@ -668,7 +667,7 @@ namespace SalonFrumusete.ViewModels
             if (!confirmat)
                 return;
 
-            if (!Executa(() => _date.Sterge(deSters), "Nu s-a putut șterge programarea din baza de date."))
+            if (!await ExecutaAsync(() => _date.StergeAsync(deSters), "Nu s-a putut șterge programarea din baza de date."))
                 return;
 
             if (ReferenceEquals(_programareInEditare, deSters))

@@ -4,13 +4,11 @@ using SalonFrumusete.Services;
 
 namespace SalonFrumusete.Tests
 {
-    // Serviciu de date fals: păstrează datele în memorie, fără bază de date SQLite
     public class FakeProgramareService : IProgramareService
     {
         public List<Specialist> Specialisti { get; }
         public List<ProgramareSalon> Programari { get; }
 
-        // Când este true, orice operație aruncă o excepție (simulează o eroare a bazei de date)
         public bool ArunciExceptie { get; set; }
 
         public int NumarAdaugari { get; private set; }
@@ -24,39 +22,46 @@ namespace SalonFrumusete.Tests
             Programari = programari;
         }
 
-        public void InitializeazaBaza() => VerificaEroare();
-
-        public List<Specialist> CitesteSpecialisti()
+        public Task InitializeazaBazaAsync()
         {
             VerificaEroare();
-            return new List<Specialist>(Specialisti);
+            return Task.CompletedTask;
         }
 
-        public List<ProgramareSalon> CitesteProgramari()
+        public Task<List<Specialist>> CitesteSpecialistiAsync()
         {
             VerificaEroare();
-            return new List<ProgramareSalon>(Programari);
+            return Task.FromResult(new List<Specialist>(Specialisti));
         }
 
-        public void Adauga(ProgramareSalon programare)
+        public Task<List<ProgramareSalon>> CitesteProgramariAsync()
+        {
+            VerificaEroare();
+            return Task.FromResult(new List<ProgramareSalon>(Programari));
+        }
+
+        public Task AdaugaAsync(ProgramareSalon programare)
         {
             VerificaEroare();
             programare.Id = Programari.Count == 0 ? 1 : Programari.Max(p => p.Id) + 1;
             Programari.Add(programare);
             NumarAdaugari++;
+            return Task.CompletedTask;
         }
 
-        public void Modifica(ProgramareSalon programare)
+        public Task ModificaAsync(ProgramareSalon programare)
         {
             VerificaEroare();
             NumarModificari++;
+            return Task.CompletedTask;
         }
 
-        public void Sterge(ProgramareSalon programare)
+        public Task StergeAsync(ProgramareSalon programare)
         {
             VerificaEroare();
             Programari.RemoveAll(p => p.Id == programare.Id);
             NumarStergeri++;
+            return Task.CompletedTask;
         }
 
         private void VerificaEroare()
