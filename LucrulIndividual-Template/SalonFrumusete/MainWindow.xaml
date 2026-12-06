@@ -26,6 +26,50 @@
     <Window.Resources>
         <conv:ConfirmareTextConverter x:Key="ConfirmareTextConverter" />
 
+        <!-- Stil propriu cu Validation.ErrorTemplate pentru validarea INotifyDataErrorInfo -->
+        <Style x:Key="StilControlValidatMediu"
+               TargetType="Control">
+            <Setter Property="Validation.ErrorTemplate">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <DockPanel LastChildFill="True">
+                            <Border DockPanel.Dock="Bottom"
+                                    Background="#FFFDEDEC"
+                                    BorderBrush="#FFC62828"
+                                    BorderThickness="1"
+                                    CornerRadius="3"
+                                    Padding="6,3"
+                                    Margin="0,3,0,0">
+                                <ItemsControl ItemsSource="{Binding}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding ErrorContent}"
+                                                       Foreground="#FFC62828"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold"
+                                                       TextWrapping="Wrap" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                            <Border BorderBrush="#FFC62828"
+                                    BorderThickness="1.5"
+                                    CornerRadius="3">
+                                <AdornedElementPlaceholder />
+                            </Border>
+                        </DockPanel>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="Validation.HasError"
+                         Value="True">
+                    <Setter Property="ToolTip"
+                            Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
         <!-- Pictograma din fiecare element al listei (desenată în XAML, fără fișier extern) -->
         <DrawingImage x:Key="PictogramaProgramare">
             <DrawingImage.Drawing>
@@ -244,40 +288,47 @@
                         <TextBlock Text="{DynamicResource LblClient}"
                                    Style="{DynamicResource StilEtichetaCamp}" />
                         <TextBox x:Name="txtNumeClient"
-                                 Text="{Binding NumeClientInput, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                 Style="{StaticResource StilControlValidatMediu}"
+                                 Text="{Binding NumeClientInput, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnValidationError=True}"
                                  ctrl:AttachedProperties.HighlightBackground="#FFF8E1"
-                                 Margin="0,0,0,12" />
-                        <TextBlock Text="{Binding EroareNumeClient}"
-                                   Foreground="#FFC62828"
-                                   FontSize="11"
-                                   TextWrapping="Wrap"
-                                   Margin="0,-8,0,8" />
+                                 Margin="0,0,0,18" />
+
+                        <TextBlock Text="Telefon:"
+                                   Style="{DynamicResource StilEtichetaCamp}" />
+                        <TextBox x:Name="txtTelefon"
+                                 Style="{StaticResource StilControlValidatMediu}"
+                                 Text="{Binding TelefonInput, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnValidationError=True}"
+                                 ctrl:AttachedProperties.HighlightBackground="#FFF8E1"
+                                 Margin="0,0,0,18" />
 
                         <TextBlock Text="{DynamicResource LblService}"
                                    Style="{DynamicResource StilEtichetaCamp}" />
                         <ComboBox x:Name="cmbServiciu"
+                                  Style="{StaticResource StilControlValidatMediu}"
                                   ItemsSource="{Binding ServiciiDisponibile}"
-                                  SelectedItem="{Binding ServiciuInput, ValidatesOnDataErrors=True}"
+                                  SelectedItem="{Binding ServiciuInput, ValidatesOnNotifyDataErrors=True, NotifyOnValidationError=True}"
                                   Height="30"
                                   VerticalContentAlignment="Center"
-                                  Margin="0,0,0,12" />
+                                  Margin="0,0,0,18" />
 
                         <TextBlock Text="Specialist:"
                                    Style="{DynamicResource StilEtichetaCamp}" />
                         <ComboBox x:Name="cmbSpecialist"
+                                  Style="{StaticResource StilControlValidatMediu}"
                                   ItemsSource="{Binding Specialisti}"
-                                  SelectedItem="{Binding SpecialistInput, ValidatesOnDataErrors=True}"
+                                  SelectedItem="{Binding SpecialistInput, ValidatesOnNotifyDataErrors=True, NotifyOnValidationError=True}"
                                   Height="30"
                                   VerticalContentAlignment="Center"
-                                  Margin="0,0,0,12" />
+                                  Margin="0,0,0,18" />
 
                         <TextBlock Text="{DynamicResource LblDate}"
                                    Style="{DynamicResource StilEtichetaCamp}" />
                         <DatePicker x:Name="dpDataProgramarii"
-                                    SelectedDate="{Binding DataProgramariiInput}"
+                                    Style="{StaticResource StilControlValidatMediu}"
+                                    SelectedDate="{Binding DataProgramariiInput, ValidatesOnNotifyDataErrors=True, NotifyOnValidationError=True}"
                                     Height="30"
                                     VerticalContentAlignment="Center"
-                                    Margin="0,0,0,12" />
+                                    Margin="0,0,0,18" />
 
                         <StackPanel Orientation="Horizontal"
                                     Margin="0,0,0,4">
@@ -300,16 +351,12 @@
                         <TextBlock Text="Preț (MDL - doar cifre):"
                                    Style="{DynamicResource StilEtichetaCamp}" />
                         <TextBox x:Name="txtPretPersonalizat"
-                                 Text="{Binding PretPersonalizatInput, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                 Style="{StaticResource StilControlValidatMediu}"
+                                 Text="{Binding PretPersonalizatInput, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnValidationError=True}"
                                  ctrl:AttachedProperties.HighlightBackground="#FFF8E1"
                                  PreviewTextInput="PrevizualizareNumar_PreviewTextInput"
                                  ToolTip="Lăsați gol pentru calcul automat (durată × 4) sau introduceți doar cifre"
-                                 Margin="0,0,0,12" />
-                        <TextBlock Text="{Binding EroarePret}"
-                                   Foreground="#FFC62828"
-                                   FontSize="11"
-                                   TextWrapping="Wrap"
-                                   Margin="0,-8,0,8" />
+                                 Margin="0,0,0,18" />
 
                         <CheckBox x:Name="chkConfirmata"
                                   IsChecked="{Binding ConfirmataInput}"
@@ -324,17 +371,14 @@
                                   Margin="0,0,0,15">
                             <StackPanel Margin="0,5,0,0">
                                 <TextBox x:Name="txtObservatii"
-                                         Text="{Binding ObservatiiInput, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                         Style="{StaticResource StilControlValidatMediu}"
+                                         Text="{Binding ObservatiiInput, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnValidationError=True}"
                                          Height="60"
                                          AcceptsReturn="True"
                                          TextWrapping="Wrap"
                                          Padding="5"
-                                         VerticalContentAlignment="Top" />
-                                <TextBlock Text="{Binding EroareObservatii}"
-                                           Foreground="#FFC62828"
-                                           FontSize="11"
-                                           TextWrapping="Wrap"
-                                           Margin="0,2,0,0" />
+                                         VerticalContentAlignment="Top"
+                                         Margin="0,0,0,18" />
                             </StackPanel>
                         </Expander>
 
