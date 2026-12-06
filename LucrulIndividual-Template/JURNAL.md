@@ -9,6 +9,7 @@
 | 29.11 | 3,0 | S4 | Logo vectorial (`Path`/`Ellipse`), `TransformGroup`, `DoubleAnimationUsingKeyFrames`, `Viewport3D`, `WindowSettings`, capturi și documentație Etapa I | Configurarea centrului de rotație/scalare, sincronizarea specialistului/prețului și alinierea căilor capturilor | Visual Studio, asistent IA |
 | 29.11 | 2,5 | S5 | `Culori.xaml`, `TemaIntunecata.xaml`, `Stiluri.xaml` (stiluri implicite `Button`/`TextBox`, `BasedOn`, `DataTrigger`, `MultiDataTrigger`, `ControlTemplate`), `IValueConverter`, comutare teme/limbi și persistența temei/limbii | Rezolvarea `IOException` la încărcarea `TemaIntunecata.xaml` prin crearea fișierului în `Resources/` și folosirea `DynamicResource` pe proprietățile dependente de temă | Visual Studio, docs MS, asistent IA |
 | 05.12 | 4,0 | S6 | `ViewModelBase`, `RelayCommand`, `MainViewModel` ca `DataContext`, `ObservableCollection`, comenzi `ICommand`, căutare/filtrare prin Binding, `DataTemplate` pentru listă, `IDialogService`, `ICollectionView` (sortare, grupare cu antet), proiect de teste xUnit (14 teste), aducerea ramurii `etapa/s5-stiluri` în ramura S6 | Codul S5 nu ajunsese în `main`; fișierul `.exe` blocat de o instanță rămasă pornită (`MSB3027`) | Visual Studio, docs MS, asistent IA |
+| 06.12 | 3,5 | S7 | `INotifyDataErrorInfo` (erori multiple per câmp, validare la modificare), `Style` cu `Validation.ErrorTemplate` propriu, câmp `Telefon` în formular și CRUD, izolare prin `IProgramareService`/`ProgramareService`, migrări EF Core (`InitialCreate`, `AdaugaTelefonSpecialist`, `ActualizareSchemaSalon` cu `MigrateAsync`), operații asincrone (`ToListAsync`, `SaveChangesAsync`), capturi `s7-01`–`s7-04` | Neconcordanță inițială de versiuni (`dotnet-ef` / pachete `11.0.0` vs `net9.0-windows`) și eroare `PendingModelChangesWarning` la `MigrateAsync`; rezolvate prin alinierea pachetelor și `dotnet-ef` la `9.0.0` și generarea migrării de actualizare a schemei | Visual Studio, docs MS, asistent IA |
 
 ## Reflecții pe etape
 
@@ -55,6 +56,14 @@
 - **Ce am înțeles nou și unde l-am aplicat:** separarea responsabilităților. ViewModel-ul nu cunoaște controalele ferestrei, iar View-ul se leagă prin Binding la proprietăți și comenzi. Aceeași logică devine verificabilă separat, prin testele xUnit care înlocuiesc `DialogService` cu `FakeDialogService`. Am înțeles și de ce lista din `ListView` se actualizează la adăugare și ștergere prin `ObservableCollection`, dar nu la modificarea unei proprietăți din model (clasa `ProgramareSalon` nu implementează `INotifyPropertyChanged`), motiv pentru care după editare apelez `ProgramariView.Refresh()`.
 - **Ce aș face diferit:** aș face commit-uri mici după fiecare funcționalitate mutată din code-behind și aș folosi de la început ramura corectă pentru documentația fiecărei etape. Aș implementa `INotifyPropertyChanged` în model, ca lista să se actualizeze fără `Refresh()`.
 
+### Reflecția etapei S7 (Validare și persistență în baza de date)
+- **Ce am realizat:**
+  - *Mediu:* validare prin `INotifyDataErrorInfo` pe câmpurile formularului (inclusiv mai multe erori per câmp și evaluare la fiecare modificare), stil propriu cu `Validation.ErrorTemplate` în `MainWindow.xaml`, adăugarea câmpului `Telefon` și izolarea completă a accesului la date în `IProgramareService` / `ProgramareService` (fără acces direct la `DbContext` din `MainViewModel`).
+  - *Avansat:* trecerea la migrări EF Core (`MigrateAsync`, pachete `.Tools` și `.Design` versiunea `9.0.0`) cu migrări de schemă (`InitialCreate`, `AdaugaTelefonSpecialist`, `ActualizareSchemaSalon`) și operații asincrone (`ToListAsync`, `SaveChangesAsync`, `MigrateAsync`) pe tot lanțul.
+- **Ce a fost mai dificil și cum am rezolvat:** instalarea accidentală a pachetelor/tool-ului EF Core `11.0.0` pe un proiect `net9.0-windows` și apariția `PendingModelChangesWarning` la pornire; am instalat versiunile `9.0.0`, am șters baza veche creată anterior și am aplicat migrările actualizate.
+- **Ce am înțeles nou și unde l-am aplicat:** diferența dintre `EnsureCreated` și migrările EF Core la evoluția schemei, precum și rularea asincronă (`async`/`await`) a operațiilor I/O cu SQLite pentru a păstra interfața receptivă și a prinde excepțiile prietenos.
+- **Ce aș face diferit:** aș verifica versiunea `.NET` a proiectului înainte de a instala pachetele EF Core și tool-ul `dotnet-ef` și aș realiza capturile și commit-urile pe etape mai mici.
+
 ## Capturi de ecran
 ### Demonstrare Tunneling → Bubbling (S3)
 ![Demonstrare Tunneling și Bubbling în Output](SalonFrumusete/Capturi/etapa1-tunneling-bubbling.png)
@@ -68,6 +77,13 @@
 ### Demonstrare S6 — Teste xUnit (nivel avansat)
 ![Teste xUnit S6](SalonFrumusete/Capturi/etapa2-s6-teste-xunit.png)
 
+### Demonstrare S7 — Migrări EF Core, validare, persistență SQLite și teste xUnit
+![Migrări EF Core S7](LucrulIndividual-Template/SalonFrumusete/Capturi/s7-01-migrari-ef.png)
+![Validare ErrorTemplate S7](LucrulIndividual-Template/SalonFrumusete/Capturi/s7-02-validare-eroare.png)
+![Persistență SQLite S7](LucrulIndividual-Template/SalonFrumusete/Capturi/s7-03-persistenta-sqlite.png)
+![Teste xUnit S7](LucrulIndividual-Template/SalonFrumusete/Capturi/s7-04-teste-xunit.png)
+
+
 ## Declarație privind utilizarea IA
 | Data | Instrument | Pentru ce | Ce am modificat eu |
 |------|------------|-----------|--------------------|
@@ -75,6 +91,8 @@
 | 29.11 | Asistent IA | Verificarea cerințelor Etapei I, depanare (`Delete`, sortare, comenzi, `WindowSettings`), structură XAML pentru `DespreWindow` (`TransformGroup`, `DoubleAnimationUsingKeyFrames`, `Viewport3D`) și redactare documentație | Am integrat și adaptat codul în proiectul WPF .NET 9, am verificat compilarea și am ajustat textele/capturile conform aplicației mele |
 | 29.11 | Asistent IA | Structură XAML și C# pentru S5 (`Culori.xaml`, `TemaIntunecata.xaml`, `Stiluri.xaml`, `IValueConverter`, `MultiDataTrigger`, `ControlTemplate`, persistență temă/limbă) și redactare jurnal/README | Am integrat și testat codul în proiectul WPF .NET 9, am verificat comutarea temelor/limbilor și am completat captura și evidențele proprii |
 | 05.12 | Asistent IA | Explicarea modelului MVVM, structura `MainViewModel`, `DataTemplate` și `ICollectionView` (filtrare, sortare, grupare), serviciul de dialog, proiectul de teste xUnit, depanarea Git (aducerea ramurii S5 în S6) și redactare jurnal/README | Am integrat codul în proiectul WPF .NET 9, l-am testat la rulare, am ajustat aranjamentul zonei de căutare/filtrare/sortare/grupare, am rulat cele 14 teste xUnit (toate trecute) și am făcut capturile |
+| 06.12 | Asistent IA | Implementarea validării `INotifyDataErrorInfo` și `Validation.ErrorTemplate`, câmpul `Telefon`, migrări EF Core `.NET 9`, operații asincrone și redactare jurnal/README S7 | Am integrat și testat modificările în proiectul WPF .NET 9, am rulat migrările și testele xUnit, am făcut capturile `s7-01`–`s7-04` și am verificat funcționarea în aplicație |
+
 
 ## Fișa de autoevaluare
 | Etapa | Tag creat la | Nr. commit-uri / zile | Nivel atins | Autoevaluare (1–5) | Ce trebuie să mai exersez |
@@ -86,5 +104,5 @@
 | S4 | v0.5-etapa1 (29.11.2026) | 4 / 1 | Av | 4 | Explicarea clară a codului și modificarea rapidă la susținere |
 | S5 | v0.6-stiluri (29.11.2026) | 4 / 1 | Av | 4 | Verificarea completă a cheilor de traducere și a contrastului în temele comutate |
 | S6 | v0.7-mvvm (05.12.2026) | 6 / 1 | Av | 4 | Explicarea legării prin `ICollectionView` și a testelor cu dialog fals; trecerea la `CommunityToolkit.Mvvm` |
-| S7 | | | | | |
+| S7 | v0.8-date (06.12.2026) | 1 / 1 | Av | 4 | Alinierea rapidă a versiunilor EF Core la framework și scrierea mai multor teste asincrone/de validare |
 | S8 | | | | | |
