@@ -13,6 +13,8 @@ namespace SalonFrumusete.Models
         public decimal Pret { get; set; }
         public bool EsteConfirmata { get; set; }
         public string Observatii { get; set; } = string.Empty;
-        public Specialist? SpecialistAlocat { get; set; }
+
+        public int SpecialistId { get; set; }                  // cheia străină
+        public Specialist? SpecialistAlocat { get; set; }      // proprietatea de navigare
     }
 }

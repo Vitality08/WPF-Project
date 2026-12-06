@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections.Generic;
 
 namespace SalonFrumusete.Models
 {
@@ -11,6 +7,9 @@ namespace SalonFrumusete.Models
         public int Id { get; set; }
         public string Nume { get; set; } = string.Empty;
         public string Specializare { get; set; } = string.Empty;
+
+        // Partea „N” a relației 1:N (un specialist are mai multe programări)
+        public List<ProgramareSalon> Programari { get; set; } = new();
 
         public override string ToString()
         {
