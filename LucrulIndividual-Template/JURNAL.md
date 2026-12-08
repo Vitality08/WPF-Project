@@ -11,6 +11,7 @@
 | 05.12 | 4,0 | S6 | `ViewModelBase`, `RelayCommand`, `MainViewModel` ca `DataContext`, `ObservableCollection`, comenzi `ICommand`, căutare/filtrare prin Binding, `DataTemplate` pentru listă, `IDialogService`, `ICollectionView` (sortare, grupare cu antet), proiect de teste xUnit (14 teste), aducerea ramurii `etapa/s5-stiluri` în ramura S6 | Codul S5 nu ajunsese în `main`; fișierul `.exe` blocat de o instanță rămasă pornită (`MSB3027`) | Visual Studio, docs MS, asistent IA |
 | 06.12 | 3,5 | S7 | `INotifyDataErrorInfo` (erori multiple per câmp, validare la modificare), `Style` cu `Validation.ErrorTemplate` propriu, câmp `Telefon` în formular și CRUD, izolare prin `IProgramareService`/`ProgramareService`, migrări EF Core (`InitialCreate`, `AdaugaTelefonSpecialist`, `ActualizareSchemaSalon` cu `MigrateAsync`), operații asincrone (`ToListAsync`, `SaveChangesAsync`), capturi `s7-01`–`s7-04` | Neconcordanță inițială de versiuni (`dotnet-ef` / pachete `11.0.0` vs `net9.0-windows`) și eroare `PendingModelChangesWarning` la `MigrateAsync`; rezolvate prin alinierea pachetelor și `dotnet-ef` la `9.0.0` și generarea migrării de actualizare a schemei | Visual Studio, docs MS, asistent IA |
 | 08.12 | — | S8 | Fereastra „Ghid de utilizare” cu FlowDocumentReader, document cu titluri, paragrafe, liste și tabel; raport al programărilor neconfirmate din baza SQLite și tipărire prin PrintDialog; actualizarea documentației finale | Integrarea ferestrei de ghid în meniul Ajutor și utilizarea IDocumentPaginatorSource pentru transmiterea documentului către PrintDialog | Visual Studio, documentație Microsoft, asistent IA |
+| 08.12 | — | S8 – nivel mediu | Raport dinamic: reinterogarea SQLite la generare, filtrarea programărilor neconfirmate și construirea unui tabel dinamic în FlowDocument; adăugarea antetului și datei generării | Separarea construirii documentului în `RaportService` și păstrarea accesului la date prin serviciul existent | Visual Studio, documentație Microsoft, asistent IA |
 
 ## Reflecții pe etape
 
@@ -68,15 +69,14 @@
 ### Reflecția etapei S8 (Documente, tipărire și finalizare)
 
 - **Ce am realizat:**
-  - **Minim:** am creat fereastra „Ghid de utilizare”, care afișează un document FlowDocument prin FlowDocumentReader. Documentul conține titluri, paragrafe, liste și un tabel cu informații utile despre utilizarea aplicației.
-  - Am integrat deschiderea ghidului în meniul Ajutor al ferestrei principale.
-  - Am implementat generarea unui raport cu programările neconfirmate, folosind datele încărcate din baza de date SQLite.
-  - Am integrat PrintDialog pentru alegerea imprimantei și tipărirea raportului.
-  - Am actualizat README.md și jurnalul de lucru pentru prezentarea versiunii finale a proiectului.
+  - **Minim:** am creat fereastra „Ghid de utilizare”, care afișează un document `FlowDocument` prin `FlowDocumentReader`, cu titluri, paragrafe, liste și tabel.
+  - Am integrat generarea raportului programărilor neconfirmate și tipărirea prin `PrintDialog`.
+  - **Mediu:** raportul este generat dinamic prin recitirea datelor din SQLite; tabelul este construit din cod și include antetul, data și ora generării, numărul de înregistrări și detaliile programărilor.
+  - Am actualizat README.md și jurnalul de lucru pentru versiunea finală a proiectului.
 
-- **Ce a fost mai dificil și cum am rezolvat:** integrarea documentului FlowDocument cu mecanismul de tipărire. Am rezolvat eroarea legată de DocumentPaginator prin utilizarea interfeței IDocumentPaginatorSource.
+- **Ce a fost mai dificil și cum am rezolvat:** separarea citirii datelor, construirii documentului și tipăririi. Am păstrat accesul la SQLite prin serviciul existent și am centralizat generarea documentului în `RaportService`.
 
-- **Ce am înțeles nou și unde am aplicat:** am înțeles cum se construiește un document în WPF folosind FlowDocument, cum se afișează prin FlowDocumentReader și cum se transmite documentul către PrintDialog pentru tipărire.
+- **Ce am înțeles nou și unde am aplicat:** am înțeles cum se construiește programatic un `FlowDocument` cu `Table`, `TableRowGroup`, `TableRow` și `TableCell`, apoi cum se transmite către imprimantă prin `IDocumentPaginatorSource`.
 
 - **Ce aș face diferit:** aș planifica mai devreme documentarea etapelor și realizarea capturilor de ecran, pentru a avea toate dovezile organizate înainte de finalizarea proiectului.
 
@@ -100,14 +100,13 @@
 ![Teste xUnit S7](LucrulIndividual-Template/SalonFrumusete/Capturi/s7-04-teste-xunit.png)
 
 ### Demonstrare S8 — Ghid de utilizare
+![Ghid de utilizare](SalonFrumusete/Capturi/s8-01-ghid-utilizare.png)
 
-![Ghid de utilizare FlowDocumentReader](SalonFrumusete/Capturi/s8-01-ghid-utilizare.png)
+### Demonstrare S8 — Raport programări neconfirmate
+![Raport programări neconfirmate](SalonFrumusete/Capturi/s8-02-raport-programari-neconfirmate.png)
 
-### Demonstrare S8 — Raport și tipărire
-
-![Meniu rapoarte](SalonFrumusete/Capturi/s8-02-meniu-rapoarte.png)
-
-![Raport programări neconfirmate și fereastra de tipărire](SalonFrumusete/Capturi/s8-03-tiparire-raport.png)
+### Demonstrare S8 — Tipărire prin PrintDialog
+![PrintDialog](SalonFrumusete/Capturi/s8-03-printdialog.png)
 
 
 ## Declarație privind utilizarea IA
@@ -132,3 +131,9 @@
 | S6 | v0.7-mvvm (05.12.2026) | 6 / 1 | Av | 4 | Explicarea legării prin `ICollectionView` și a testelor cu dialog fals; trecerea la `CommunityToolkit.Mvvm` |
 | S7 | v0.8-date (06.12.2026) | 1 / 1 | Av | 4 | Alinierea rapidă a versiunilor EF Core la framework și scrierea mai multor teste asincrone/de validare |
 | S8 | v1.0-final (08.12.2026) | — / 1 | Min | 4 | Exersarea construirii documentelor FlowDocument și a tipăririi rapoartelor în WPF |
+
+### Reflecția etapei S8 (Documente și tipărire)
+
+- **Ce am realizat:** ghidul de utilizare prin `FlowDocumentReader`, raportul programărilor neconfirmate și tipărirea prin `PrintDialog`. La nivelul mediu, raportul este construit dinamic din date recitite din SQLite, conține antet, data generării și un tabel creat în cod.
+- **Ce a fost mai dificil și cum am rezolvat:** separarea citirii datelor, construirii documentului și tipăririi; am folosit serviciul existent pentru citirea din SQLite și am centralizat generarea documentului în `RaportService`.
+- **Ce concept nou am înțeles:** un `FlowDocument` poate fi construit programatic, inclusiv cu `Table`, `TableRowGroup`, `TableRow` și `TableCell`, apoi transmis către imprimantă prin `IDocumentPaginatorSource`.

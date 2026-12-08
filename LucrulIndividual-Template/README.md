@@ -10,7 +10,7 @@ Aplicația „Salon de frumusețe” este o soluție desktop dezvoltată în WPF
 Aplicația permite administrarea clienților, serviciilor, specialiștilor și programărilor, oferind funcționalități de adăugare, editare, ștergere, căutare, filtrare, sortare și grupare.
 Datele sunt gestionate prin Entity Framework Core și stocate într-o bază de date SQLite. Proiectul utilizează arhitectura MVVM, validarea datelor, comenzi și servicii pentru separarea responsabilităților.
 Interfața include teme luminoasă și întunecată, localizare în română și engleză, elemente grafice vectoriale, animații și o fereastră „Despre” cu scenă 3D.
-În etapa finală S8 au fost adăugate ghidul de utilizare bazat pe FlowDocumentReader și raportul programărilor neconfirmate, cu posibilitatea de tipărire prin PrintDialog.
+În etapa finală S8 au fost adăugate ghidul de utilizare bazat pe FlowDocumentReader și raportul dinamic al programărilor neconfirmate. Raportul este reîncărcat din SQLite, conține antet, data generării și un tabel construit din cod, apoi poate fi tipărit prin PrintDialog.
 
 ## Funcționalități
 - [x] Layout adaptiv cu `Grid`, `DockPanel`, `StackPanel`, `GridSplitter`, `MinWidth`/`MinHeight`, meniu, bară de stare cu data curentă și confirmare la închidere.
@@ -27,7 +27,7 @@ Interfața include teme luminoasă și întunecată, localizare în română și
 - [x] Proiect de teste xUnit `SalonFrumusete.Tests` cu teste pentru `MainViewModel`, folosind un dialog fals (S6, nivel avansat).
 - [x] Validarea datelor (`INotifyDataErrorInfo`, `Validation.ErrorTemplate`), migrări EF Core și persistența asincronă în SQLite (S7).
 - [x] Ghid de utilizare (S8): document FlowDocument afișat prin FlowDocumentReader, cu titluri, paragrafe, liste și tabel, accesibil din meniul Ajutor.
-- [x] Raport (S8): generarea unui raport cu programările neconfirmate folosind datele din colecția încărcată din baza SQLite.
+- [x] Raport dinamic (S8, nivel mediu): reinterogarea bazei SQLite la generarea raportului, filtrarea programărilor neconfirmate și construirea tabelului dinamic din cod; raportul include antet, data generării și numărul de înregistrări.
 - [x] Tipărire (S8): utilizarea PrintDialog și a interfeței IDocumentPaginatorSource pentru transmiterea documentului către sistemul de tipărire.
 - [x] Documentație finală: actualizarea README.md și JURNAL.md.
 
@@ -43,6 +43,8 @@ Interfața include teme luminoasă și întunecată, localizare în română și
 ![Validare ErrorTemplate S7](LucrulIndividual-Template/SalonFrumusete/Capturi/s7-02-validare-eroare.png)
 ![Persistență SQLite S7](LucrulIndividual-Template/SalonFrumusete/Capturi/s7-03-persistenta-sqlite.png)
 ![Teste xUnit S7](LucrulIndividual-Template/SalonFrumusete/Capturi/s7-04-teste-xunit.png)
+![Raport dinamic S8 — tabel generat din SQLite](SalonFrumusete/Capturi/s8-04-raport-dinamic.png)
+![PrintDialog S8 — nivel mediu](SalonFrumusete/Capturi/s8-05-printdialog-mediu.png)
 
 ## Tehnologii
 

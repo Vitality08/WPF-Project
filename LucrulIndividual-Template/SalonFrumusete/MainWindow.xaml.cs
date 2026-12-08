@@ -9,6 +9,7 @@ using SalonFrumusete.Models;
 using SalonFrumusete.ViewModels;
 using System.Windows.Documents;
 using SalonFrumusete.Views;
+using SalonFrumusete.Services;
 
 namespace SalonFrumusete
 {
@@ -67,76 +68,24 @@ namespace SalonFrumusete
             }
         }
 
-        private void MeniuRaportProgramari_Click(object sender, RoutedEventArgs e)
+        private async void MeniuRaportProgramari_Click(object sender, RoutedEventArgs e)
         {
-            // Cream documentul raportului
-            FlowDocument document = new FlowDocument();
-
-            document.PagePadding = new Thickness(50);
-            document.ColumnWidth = double.PositiveInfinity;
-
-            // Titlul raportului
-            Paragraph titlu = new Paragraph(
-                new Run("RAPORT - PROGRAMARI NECONFIRMATE"));
-
-            titlu.FontSize = 20;
-            titlu.FontWeight = FontWeights.Bold;
-            titlu.TextAlignment = TextAlignment.Center;
-
-            document.Blocks.Add(titlu);
-
-            // Data generarii raportului
-            Paragraph data = new Paragraph(
-                new Run($"Data generarii: {DateTime.Now:dd.MM.yyyy HH:mm}"));
-
-            document.Blocks.Add(data);
-
-            // Selectam programarile neconfirmate
-            var programari = Vm.Programari
-                .Where(p => !p.EsteConfirmata)
-                .ToList();
-
-            Paragraph total = new Paragraph(
-                new Run($"Numar programari neconfirmate: {programari.Count}"));
-
-            total.FontWeight = FontWeights.Bold;
-            document.Blocks.Add(total);
-
-            // Adaugam fiecare programare in raport
-            if (programari.Count == 0)
+            try
             {
-                document.Blocks.Add(
-                    new Paragraph(new Run("Nu exista programari neconfirmate.")));
+                // Citim datele actualizate direct prin serviciul care acceseaza SQLite.
+                var programari = await Vm.CitesteProgramariPentruRaportAsync();
+
+                // RaportService construieste tabelul dinamic si deschide PrintDialog.
+                var raport = RaportService.GenereazaRaportProgramariNeconfirmate(programari);
+                RaportService.TiparesteRaport(raport, "Raport programari neconfirmate");
             }
-            else
+            catch (Exception ex)
             {
-                foreach (var p in programari)
-                {
-                    Paragraph rand = new Paragraph();
-
-                    rand.Margin = new Thickness(0, 10, 0, 10);
-
-                    rand.Inlines.Add(new Run($"Client: {p.NumeClient}\n"));
-                    rand.Inlines.Add(new Run($"Telefon: {p.Telefon}\n"));
-                    rand.Inlines.Add(new Run($"Serviciu: {p.Serviciu}\n"));
-                    rand.Inlines.Add(new Run($"Data: {p.DataOra:dd.MM.yyyy HH:mm}\n"));
-                    rand.Inlines.Add(new Run($"Durata: {p.DurataMinute} minute\n"));
-                    rand.Inlines.Add(new Run($"Pret: {p.Pret} MDL\n"));
-                    rand.Inlines.Add(new Run($"Specialist: {p.SpecialistAlocat?.Nume ?? "Nespecificat"}\n"));
-                    rand.Inlines.Add(new Run("----------------------------------------"));
-
-                    document.Blocks.Add(rand);
-                }
-            }
-
-            // Deschidem fereastra de tiparire
-            PrintDialog dialog = new PrintDialog();
-
-            if (dialog.ShowDialog() == true)
-            {
-                dialog.PrintDocument(
-                  ((IDocumentPaginatorSource)document).DocumentPaginator,
-                  "Raport programari neconfirmate");
+                MessageBox.Show(
+                    $"Raportul nu a putut fi generat.\n\nDetalii: {ex.Message}",
+                    "Eroare raport",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 
