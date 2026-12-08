@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using SalonFrumusete.Models;
 using SalonFrumusete.ViewModels;
+using System.Windows.Documents;
 using SalonFrumusete.Views;
 
 namespace SalonFrumusete
@@ -66,6 +67,79 @@ namespace SalonFrumusete
             }
         }
 
+        private void MeniuRaportProgramari_Click(object sender, RoutedEventArgs e)
+        {
+            // Cream documentul raportului
+            FlowDocument document = new FlowDocument();
+
+            document.PagePadding = new Thickness(50);
+            document.ColumnWidth = double.PositiveInfinity;
+
+            // Titlul raportului
+            Paragraph titlu = new Paragraph(
+                new Run("RAPORT - PROGRAMARI NECONFIRMATE"));
+
+            titlu.FontSize = 20;
+            titlu.FontWeight = FontWeights.Bold;
+            titlu.TextAlignment = TextAlignment.Center;
+
+            document.Blocks.Add(titlu);
+
+            // Data generarii raportului
+            Paragraph data = new Paragraph(
+                new Run($"Data generarii: {DateTime.Now:dd.MM.yyyy HH:mm}"));
+
+            document.Blocks.Add(data);
+
+            // Selectam programarile neconfirmate
+            var programari = Vm.Programari
+                .Where(p => !p.EsteConfirmata)
+                .ToList();
+
+            Paragraph total = new Paragraph(
+                new Run($"Numar programari neconfirmate: {programari.Count}"));
+
+            total.FontWeight = FontWeights.Bold;
+            document.Blocks.Add(total);
+
+            // Adaugam fiecare programare in raport
+            if (programari.Count == 0)
+            {
+                document.Blocks.Add(
+                    new Paragraph(new Run("Nu exista programari neconfirmate.")));
+            }
+            else
+            {
+                foreach (var p in programari)
+                {
+                    Paragraph rand = new Paragraph();
+
+                    rand.Margin = new Thickness(0, 10, 0, 10);
+
+                    rand.Inlines.Add(new Run($"Client: {p.NumeClient}\n"));
+                    rand.Inlines.Add(new Run($"Telefon: {p.Telefon}\n"));
+                    rand.Inlines.Add(new Run($"Serviciu: {p.Serviciu}\n"));
+                    rand.Inlines.Add(new Run($"Data: {p.DataOra:dd.MM.yyyy HH:mm}\n"));
+                    rand.Inlines.Add(new Run($"Durata: {p.DurataMinute} minute\n"));
+                    rand.Inlines.Add(new Run($"Pret: {p.Pret} MDL\n"));
+                    rand.Inlines.Add(new Run($"Specialist: {p.SpecialistAlocat?.Nume ?? "Nespecificat"}\n"));
+                    rand.Inlines.Add(new Run("----------------------------------------"));
+
+                    document.Blocks.Add(rand);
+                }
+            }
+
+            // Deschidem fereastra de tiparire
+            PrintDialog dialog = new PrintDialog();
+
+            if (dialog.ShowDialog() == true)
+            {
+                dialog.PrintDocument(
+                  ((IDocumentPaginatorSource)document).DocumentPaginator,
+                  "Raport programari neconfirmate");
+            }
+        }
+
         // Handlerele comenzilor doar transmit acțiunea către ViewModel
         private void AdaugaRapida_Executed(object sender, ExecutedRoutedEventArgs e) => txtNumeClient.Focus();
         private void New_Executed(object sender, ExecutedRoutedEventArgs e) => Vm.ReseteazaCommand.Execute(null);
@@ -89,6 +163,15 @@ namespace SalonFrumusete
         private void MeniuIesire_Click(object sender, RoutedEventArgs e) => Close();
         private void MeniuReprospateaza_Click(object sender, RoutedEventArgs e) => Vm.ProgramariView.Refresh();
         private void MeniuDespre_Click(object sender, RoutedEventArgs e) => new DespreWindow { Owner = this }.ShowDialog();
+        private void MeniuGhidUtilizare_Click(object sender, RoutedEventArgs e)
+        {
+            var fereastraGhid = new GhidUtilizareWindow
+            {
+                Owner = this
+            };
+
+            fereastraGhid.ShowDialog();
+        }
 
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {

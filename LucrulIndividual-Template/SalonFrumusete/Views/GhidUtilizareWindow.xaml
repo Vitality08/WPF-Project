@@ -1,0 +1,368 @@
+﻿<Window x:Class="SalonFrumusete.Views.GhidUtilizareWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ghid de utilizare - Salon Beauty"
+        Height="800"
+        Width="1100"
+        MinHeight="650"
+        MinWidth="850"
+        WindowStartupLocation="CenterOwner"
+        Background="#F8F4F7">
+
+    <Window.Resources>
+
+        <SolidColorBrush x:Key="AccentColor"
+                         Color="#A64D79" />
+        <SolidColorBrush x:Key="DarkColor"
+                         Color="#43263B" />
+        <SolidColorBrush x:Key="LightColor"
+                         Color="#F3E5ED" />
+        <SolidColorBrush x:Key="TextColor"
+                         Color="#493D46" />
+
+        <Style x:Key="FeatureCard"
+               TargetType="Border">
+            <Setter Property="Background"
+                    Value="White" />
+            <Setter Property="CornerRadius"
+                    Value="14" />
+            <Setter Property="Padding"
+                    Value="16" />
+            <Setter Property="Margin"
+                    Value="6" />
+            <Setter Property="BorderBrush"
+                    Value="#EFE3EA" />
+            <Setter Property="BorderThickness"
+                    Value="1" />
+        </Style>
+
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ANTET -->
+        <Border Grid.Row="0"
+                Background="{StaticResource DarkColor}"
+                Padding="30">
+
+            <StackPanel HorizontalAlignment="Center">
+
+                <Border Width="100"
+                        Height="100"
+                        CornerRadius="50"
+                        Background="#F8EAF1"
+                        HorizontalAlignment="Center"
+                        Margin="0,0,0,14">
+
+                    <TextBlock Text="❀"
+                               FontSize="68"
+                               Foreground="#A64D79"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               FontFamily="Segoe UI Symbol" />
+                </Border>
+
+                <TextBlock Text="SALON BEAUTY"
+                           FontSize="32"
+                           FontWeight="Bold"
+                           Foreground="White"
+                           HorizontalAlignment="Center" />
+
+                <TextBlock Text="GHID DE UTILIZARE"
+                           FontSize="19"
+                           FontWeight="SemiBold"
+                           Foreground="#F4DCE9"
+                           HorizontalAlignment="Center"
+                           Margin="0,8,0,4" />
+
+                <TextBlock Text="Sistem de gestionare a programărilor"
+                           FontSize="14"
+                           Foreground="#E7CAD9"
+                           HorizontalAlignment="Center" />
+
+            </StackPanel>
+        </Border>
+
+        <!-- CONTINUT -->
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto">
+
+            <StackPanel Margin="28">
+
+                <TextBlock Text="Bine ai venit!"
+                           FontSize="27"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource DarkColor}"
+                           Margin="0,0,0,8" />
+
+                <TextBlock Text="Acest ghid te ajută să utilizezi aplicația Salon Beauty și să gestionezi eficient activitatea salonului."
+                           FontSize="15"
+                           Foreground="{StaticResource TextColor}"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,20" />
+
+                <!-- CARDURI -->
+                <UniformGrid Columns="2"
+                             Margin="-6">
+
+                    <Border Style="{StaticResource FeatureCard}">
+                        <StackPanel>
+                            <TextBlock Text="📅  PROGRAMĂRI"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource AccentColor}" />
+                            <TextBlock Text="Adăugarea, modificarea și gestionarea programărilor clienților."
+                                       Margin="0,8,0,0"
+                                       Foreground="{StaticResource TextColor}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource FeatureCard}">
+                        <StackPanel>
+                            <TextBlock Text="🔎  CĂUTARE"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource AccentColor}" />
+                            <TextBlock Text="Identificarea rapidă a programărilor prin căutare și filtrare."
+                                       Margin="0,8,0,0"
+                                       Foreground="{StaticResource TextColor}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource FeatureCard}">
+                        <StackPanel>
+                            <TextBlock Text="⚙  SETĂRI"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource AccentColor}" />
+                            <TextBlock Text="Personalizarea aspectului aplicației și a limbii, dacă aceste opțiuni sunt disponibile."
+                                       Margin="0,8,0,0"
+                                       Foreground="{StaticResource TextColor}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource FeatureCard}">
+                        <StackPanel>
+                            <TextBlock Text="📖  INSTRUCȚIUNI"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource AccentColor}" />
+                            <TextBlock Text="Consultarea pașilor necesari pentru utilizarea funcțiilor aplicației."
+                                       Margin="0,8,0,0"
+                                       Foreground="{StaticResource TextColor}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                </UniformGrid>
+
+                <!-- DOCUMENT -->
+                <TextBlock Text="Instrucțiuni de utilizare"
+                           FontSize="23"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource DarkColor}"
+                           Margin="0,24,0,12" />
+
+                <Border Background="White"
+                        CornerRadius="14"
+                        Padding="12"
+                        BorderBrush="#EFE3EA"
+                        BorderThickness="1">
+
+                    <FlowDocumentReader IsFindEnabled="True"
+                                        IsPrintEnabled="True"
+                                        IsPageViewEnabled="True"
+                                        IsTwoPageViewEnabled="False"
+                                        IsScrollViewEnabled="True"
+                                        ViewingMode="Scroll">
+
+                        <FlowDocument PagePadding="25"
+                                      FontFamily="Segoe UI"
+                                      FontSize="14"
+                                      Foreground="#493D46"
+                                      ColumnWidth="900">
+
+                            <Paragraph FontSize="24"
+                                       FontWeight="Bold"
+                                       Foreground="#43263B">
+                                Ghidul utilizatorului
+                            </Paragraph>
+
+                            <Paragraph>
+                                Aplicația Salon Beauty permite gestionarea activității unui salon de frumusețe.
+                                Prin intermediul interfeței, utilizatorul poate administra informațiile disponibile
+                                despre clienți, servicii și programări.
+                            </Paragraph>
+
+                            <Paragraph FontSize="19"
+                                       FontWeight="Bold"
+                                       Foreground="#A64D79"
+                                       Margin="0,15,0,5">
+                                1. Gestionarea programărilor
+                            </Paragraph>
+
+                            <Paragraph>
+                                Secțiunea programărilor este utilizată pentru consultarea și administrarea
+                                programărilor înregistrate în aplicație.
+                            </Paragraph>
+
+                            <List MarkerStyle="Disc">
+                                <ListItem>
+                                    <Paragraph>Consultă lista programărilor existente.</Paragraph>
+                                </ListItem>
+                                <ListItem>
+                                    <Paragraph>Adaugă o programare nouă folosind formularul disponibil.</Paragraph>
+                                </ListItem>
+                                <ListItem>
+                                    <Paragraph>Selectează o programare pentru modificare.</Paragraph>
+                                </ListItem>
+                                <ListItem>
+                                    <Paragraph>Verifică informațiile înainte de salvare.</Paragraph>
+                                </ListItem>
+                            </List>
+
+                            <Paragraph FontSize="19"
+                                       FontWeight="Bold"
+                                       Foreground="#A64D79"
+                                       Margin="0,15,0,5">
+                                2. Căutarea și filtrarea
+                            </Paragraph>
+
+                            <Paragraph>
+                                Funcțiile de căutare și filtrare permit identificarea mai rapidă
+                                a înregistrărilor, în funcție de criteriile disponibile în interfață.
+                            </Paragraph>
+
+                            <Paragraph FontSize="19"
+                                       FontWeight="Bold"
+                                       Foreground="#A64D79"
+                                       Margin="0,15,0,5">
+                                3. Setările aplicației
+                            </Paragraph>
+
+                            <Paragraph>
+                                Dacă aplicația oferă opțiuni de personalizare, acestea pot fi accesate
+                                din secțiunea corespunzătoare a meniului.
+                            </Paragraph>
+
+                            <Paragraph FontSize="19"
+                                       FontWeight="Bold"
+                                       Foreground="#A64D79"
+                                       Margin="0,15,0,5">
+                                4. Operații de bază
+                            </Paragraph>
+
+                            <Table CellSpacing="0">
+                                <Table.Columns>
+                                    <TableColumn Width="150" />
+                                    <TableColumn Width="*" />
+                                </Table.Columns>
+
+                                <TableRowGroup>
+                                    <TableRow Background="#43263B">
+                                        <TableCell Padding="8">
+                                            <Paragraph Foreground="White"
+                                                       FontWeight="Bold">Operație</Paragraph>
+                                        </TableCell>
+                                        <TableCell Padding="8">
+                                            <Paragraph Foreground="White"
+                                                       FontWeight="Bold">Descriere</Paragraph>
+                                        </TableCell>
+                                    </TableRow>
+
+                                    <TableRow>
+                                        <TableCell Padding="8">
+                                            <Paragraph>Adăugare</Paragraph>
+                                        </TableCell>
+                                        <TableCell Padding="8">
+                                            <Paragraph>Introducerea unei înregistrări noi.</Paragraph>
+                                        </TableCell>
+                                    </TableRow>
+
+                                    <TableRow Background="#F8F1F5">
+                                        <TableCell Padding="8">
+                                            <Paragraph>Modificare</Paragraph>
+                                        </TableCell>
+                                        <TableCell Padding="8">
+                                            <Paragraph>Actualizarea informațiilor unei înregistrări existente.</Paragraph>
+                                        </TableCell>
+                                    </TableRow>
+
+                                    <TableRow>
+                                        <TableCell Padding="8">
+                                            <Paragraph>Căutare</Paragraph>
+                                        </TableCell>
+                                        <TableCell Padding="8">
+                                            <Paragraph>Identificarea unei înregistrări după criterii disponibile.</Paragraph>
+                                        </TableCell>
+                                    </TableRow>
+
+                                    <TableRow Background="#F8F1F5">
+                                        <TableCell Padding="8">
+                                            <Paragraph>Salvare</Paragraph>
+                                        </TableCell>
+                                        <TableCell Padding="8">
+                                            <Paragraph>Înregistrarea modificărilor în baza de date.</Paragraph>
+                                        </TableCell>
+                                    </TableRow>
+                                </TableRowGroup>
+                            </Table>
+
+                            <Paragraph FontSize="19"
+                                       FontWeight="Bold"
+                                       Foreground="#A64D79"
+                                       Margin="0,18,0,5">
+                                5. Recomandări
+                            </Paragraph>
+
+                            <List MarkerStyle="Disc">
+                                <ListItem>
+                                    <Paragraph>Verifică informațiile introduse înainte de salvare.</Paragraph>
+                                </ListItem>
+                                <ListItem>
+                                    <Paragraph>Completează câmpurile obligatorii.</Paragraph>
+                                </ListItem>
+                                <ListItem>
+                                    <Paragraph>Consultă periodic lista programărilor.</Paragraph>
+                                </ListItem>
+                            </List>
+
+                            <Paragraph FontSize="15"
+                                       FontWeight="Bold"
+                                       Foreground="#A64D79"
+                                       TextAlignment="Center"
+                                       Margin="0,25,0,5">
+                                Îți mulțumim că utilizezi Salon Beauty!
+                            </Paragraph>
+
+                        </FlowDocument>
+                    </FlowDocumentReader>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- SUBSOL -->
+        <Border Grid.Row="2"
+                Background="White"
+                BorderBrush="#EFE3EA"
+                BorderThickness="0,1,0,0"
+                Padding="14">
+
+            <TextBlock Text="SALON BEAUTY  |  Ghid de utilizare"
+                       Foreground="#8C7181"
+                       FontSize="12"
+                       HorizontalAlignment="Center" />
+
+        </Border>
+
+    </Grid>
+</Window>
