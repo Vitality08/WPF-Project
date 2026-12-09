@@ -7,7 +7,9 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using SalonFrumusete.Models;
 using SalonFrumusete.ViewModels;
+using System.Windows.Documents;
 using SalonFrumusete.Views;
+using SalonFrumusete.Services;
 
 namespace SalonFrumusete
 {
@@ -66,6 +68,27 @@ namespace SalonFrumusete
             }
         }
 
+        private async void MeniuRaportProgramari_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                // Citim datele actualizate direct prin serviciul care acceseaza SQLite.
+                var programari = await Vm.CitesteProgramariPentruRaportAsync();
+
+                // RaportService construieste tabelul dinamic si deschide PrintDialog.
+                var raport = RaportService.GenereazaRaportProgramariNeconfirmate(programari);
+                RaportService.TiparesteRaport(raport, "Raport programari neconfirmate");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Raportul nu a putut fi generat.\n\nDetalii: {ex.Message}",
+                    "Eroare raport",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+
         // Handlerele comenzilor doar transmit acțiunea către ViewModel
         private void AdaugaRapida_Executed(object sender, ExecutedRoutedEventArgs e) => txtNumeClient.Focus();
         private void New_Executed(object sender, ExecutedRoutedEventArgs e) => Vm.ReseteazaCommand.Execute(null);
@@ -89,6 +112,15 @@ namespace SalonFrumusete
         private void MeniuIesire_Click(object sender, RoutedEventArgs e) => Close();
         private void MeniuReprospateaza_Click(object sender, RoutedEventArgs e) => Vm.ProgramariView.Refresh();
         private void MeniuDespre_Click(object sender, RoutedEventArgs e) => new DespreWindow { Owner = this }.ShowDialog();
+        private void MeniuGhidUtilizare_Click(object sender, RoutedEventArgs e)
+        {
+            var fereastraGhid = new GhidUtilizareWindow
+            {
+                Owner = this
+            };
+
+            fereastraGhid.ShowDialog();
+        }
 
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {

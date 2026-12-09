@@ -5,12 +5,12 @@
 **Depozit:** `PAPP2341/StudiuIndividual-vitalie-tataru`
 
 ## Descriere
-Aplicația „Salon de frumusețe” este o soluție desktop WPF destinată recepționerilor și administratorilor din cadrul saloanelor de înfrumusețare.
-Aceasta sprijină evidența și planificarea programărilor clienților pentru servicii precum tuns/coafat, manichiură/pedichiură, tratamente faciale și machiaj profesional, 
-alocând specialiștii corespunzători și calculând durata și prețul. Utilizatorii pot căuta, filtra, sorta, adăuga, edita și șterge programări (cu confirmare) 
-folosind atât mouse-ul, cât și comenzi și scurtături de tastatură. Interfața include un control propriu cu proprietăți de dependență, grafică vectorială, animații, 
-o scenă 3D în fereastra „Despre”, teme comutabile și persistente, stiluri/șabloane personalizate și comutare de limbă (Română / Engleză).
-Logica aplicației este organizată după modelul MVVM: `MainViewModel` gestionează lista, formularul, căutarea, filtrarea, sortarea și gruparea, iar fereastra principală conține doar cod de interfață.
+
+Aplicația „Salon de frumusețe” este o soluție desktop dezvoltată în WPF, destinată gestionării programărilor într-un salon de înfrumusețare.
+Aplicația permite administrarea clienților, serviciilor, specialiștilor și programărilor, oferind funcționalități de adăugare, editare, ștergere, căutare, filtrare, sortare și grupare.
+Datele sunt gestionate prin Entity Framework Core și stocate într-o bază de date SQLite. Proiectul utilizează arhitectura MVVM, validarea datelor, comenzi și servicii pentru separarea responsabilităților.
+Interfața include teme luminoasă și întunecată, localizare în română și engleză, elemente grafice vectoriale, animații și o fereastră „Despre” cu scenă 3D.
+În etapa finală S8 au fost adăugate ghidul de utilizare bazat pe FlowDocumentReader și raportul dinamic al programărilor neconfirmate. Raportul este reîncărcat din SQLite, conține antet, data generării și un tabel construit din cod, apoi poate fi tipărit prin PrintDialog.
 
 ## Funcționalități
 - [x] Layout adaptiv cu `Grid`, `DockPanel`, `StackPanel`, `GridSplitter`, `MinWidth`/`MinHeight`, meniu, bară de stare cu data curentă și confirmare la închidere.
@@ -26,7 +26,10 @@ Logica aplicației este organizată după modelul MVVM: `MainViewModel` gestione
 - [x] `ICollectionView` (`CollectionViewSource.GetDefaultView`) pentru filtrare, sortare și grupare după stare, serviciu sau specialist, cu antet de grup (S6, nivel mediu).
 - [x] Proiect de teste xUnit `SalonFrumusete.Tests` cu teste pentru `MainViewModel`, folosind un dialog fals (S6, nivel avansat).
 - [x] Validarea datelor (`INotifyDataErrorInfo`, `Validation.ErrorTemplate`), migrări EF Core și persistența asincronă în SQLite (S7).
-- [ ] Documente, tipărire și finalizare (S8).
+- [x] Ghid de utilizare (S8): document FlowDocument afișat prin FlowDocumentReader, cu titluri, paragrafe, liste și tabel, accesibil din meniul Ajutor.
+- [x] Raport dinamic (S8, nivel mediu): reinterogarea bazei SQLite la generarea raportului, filtrarea programărilor neconfirmate și construirea tabelului dinamic din cod; raportul include antet, data generării și numărul de înregistrări.
+- [x] Tipărire (S8): utilizarea PrintDialog și a interfeței IDocumentPaginatorSource pentru transmiterea documentului către sistemul de tipărire.
+- [x] Documentație finală: actualizarea README.md și JURNAL.md.
 
 ## Capturi de ecran
 ![Pagina principală RO](SalonFrumusete/Capturi/etapa1-paginaprincipalaro.png)
@@ -40,14 +43,31 @@ Logica aplicației este organizată după modelul MVVM: `MainViewModel` gestione
 ![Validare ErrorTemplate S7](LucrulIndividual-Template/SalonFrumusete/Capturi/s7-02-validare-eroare.png)
 ![Persistență SQLite S7](LucrulIndividual-Template/SalonFrumusete/Capturi/s7-03-persistenta-sqlite.png)
 ![Teste xUnit S7](LucrulIndividual-Template/SalonFrumusete/Capturi/s7-04-teste-xunit.png)
+![Raport dinamic S8 — tabel generat din SQLite](SalonFrumusete/Capturi/s8-04-raport-dinamic.png)
+![PrintDialog S8 — nivel mediu](SalonFrumusete/Capturi/s8-05-printdialog-mediu.png)
 
 ## Tehnologii
-.NET 9, WPF, C# 13, XAML, MVVM, xUnit, Git / GitHub (urmează SQLite și Entity Framework Core 9 în S7)
+
+- C# 13 și .NET 9
+- WPF și XAML
+- Entity Framework Core 9
+- SQLite
+- Arhitectura MVVM
+- LINQ
+- xUnit
+- Git și GitHub
+- FlowDocumentReader și PrintDialog
 
 ## Rulare
-1. Clonați depozitul `PAPP2341/StudiuIndividual-vitalie-tataru` și deschideți fișierul `.slnx` din folderul `SalonFrumusete` în Visual Studio.
-2. Verificați că este selectat framework-ul **.NET 9** și apăsați **F5** pentru compilare și rulare (datele de test se încarcă în memorie la pornire, iar preferințele de temă și limbă se păstrează local; persistența în baza de date SQLite se adaugă în etapele următoare din Etapa II).
-3. Pentru teste: meniul **Test → Run All Tests** (proiectul `SalonFrumusete.Tests`, din folderul `LucrulIndividual-Template`; se adaugă în soluție prin **Add → Existing Project**).
+
+1. Clonează depozitul GitHub.
+2. Deschide soluția `.slnx` în Visual Studio.
+3. Verifică instalarea .NET 9 SDK.
+4. Restaurează pachetele NuGet dacă este necesar.
+5. Selectează proiectul WPF `SalonFrumusete` ca proiect de pornire.
+6. Apasă F5 pentru compilare și rulare.
+Aplicația utilizează SQLite și Entity Framework Core pentru persistența datelor. Baza de date este inițializată și actualizată prin migrările configurate în proiect.
+Pentru rularea testelor, selectează proiectul `SalonFrumusete.Tests` în Test Explorer și execută Run All Tests.
 
 ## Etape
 | Etapa | Tag | Data |
@@ -60,4 +80,4 @@ Logica aplicației este organizată după modelul MVVM: `MainViewModel` gestione
 | S5 Stiluri | v0.6-stiluri | 29.11.2026 |
 | S6 MVVM | v0.7-mvvm | 05.12.2026 |
 | S7 Date | v0.8-date | 06.12.2026 |
-| S8 Final — Etapa II | v1.0-final | |
+| S8 Finalizare — Etapa II | v1.0-final | 08.12.2026 |

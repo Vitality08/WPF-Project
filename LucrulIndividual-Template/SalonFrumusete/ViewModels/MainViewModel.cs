@@ -89,6 +89,12 @@ namespace SalonFrumusete.ViewModels
         public ICommand StergeCommand { get; }
         public ICommand ReseteazaCommand { get; }
 
+        // Reinterogheaza baza SQLite pentru ca raportul sa contina cele mai recente date.
+        public Task<List<ProgramareSalon>> CitesteProgramariPentruRaportAsync()
+        {
+            return _date.CitesteProgramariAsync();
+        }
+
         public MainViewModel() : this(new DialogService(), new ProgramareService())
         {
         }

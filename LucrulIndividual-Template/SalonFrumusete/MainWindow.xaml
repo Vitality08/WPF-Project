@@ -195,9 +195,17 @@
                           Click="MeniuEngleza_Click" />
             </MenuItem>
             <MenuItem Header="{DynamicResource MenuHelp}">
+                <MenuItem Header="Ghid de utilizare"
+                          Click="MeniuGhidUtilizare_Click" />
+                <Separator />
                 <MenuItem Header="{DynamicResource MenuAbout}"
                           Click="MeniuDespre_Click" />
             </MenuItem>
+            <MenuItem Header="Rapoarte">
+                <MenuItem Header="Programări neconfirmate"
+                          Click="MeniuRaportProgramari_Click" />
+            </MenuItem>
+
         </Menu>
 
         <Border Grid.Row="1"
