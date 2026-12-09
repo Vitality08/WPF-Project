@@ -25,9 +25,8 @@ namespace SalonFrumusete.Controls
         private static void OnNivelChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = (IndicatorStare)d;
-            int valoareNoua = (int)e.NewValue; // Corectat: valoareNoua fără spațiu
+            int valoareNoua = (int)e.NewValue; 
 
-            // Asigură-te că în xaml ai un control cu x:Name="txtNivel" sau adaptează după elementul tău
             if (control.txtNivel != null)
             {
                 control.txtNivel.Text = $"{valoareNoua}% activ";

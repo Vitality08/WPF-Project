@@ -130,10 +130,5 @@
 | S5 | v0.6-stiluri (29.11.2026) | 4 / 1 | Av | 4 | Verificarea completă a cheilor de traducere și a contrastului în temele comutate |
 | S6 | v0.7-mvvm (05.12.2026) | 6 / 1 | Av | 4 | Explicarea legării prin `ICollectionView` și a testelor cu dialog fals; trecerea la `CommunityToolkit.Mvvm` |
 | S7 | v0.8-date (06.12.2026) | 1 / 1 | Av | 4 | Alinierea rapidă a versiunilor EF Core la framework și scrierea mai multor teste asincrone/de validare |
-| S8 | v1.0-final (08.12.2026) | — / 1 | Min | 4 | Exersarea construirii documentelor FlowDocument și a tipăririi rapoartelor în WPF |
+| S8 | v1.0-final (08.12.2026) | — / 1 | Med | 4 | Exersarea construirii documentelor FlowDocument și a tipăririi rapoartelor în WPF |
 
-### Reflecția etapei S8 (Documente și tipărire)
-
-- **Ce am realizat:** ghidul de utilizare prin `FlowDocumentReader`, raportul programărilor neconfirmate și tipărirea prin `PrintDialog`. La nivelul mediu, raportul este construit dinamic din date recitite din SQLite, conține antet, data generării și un tabel creat în cod.
-- **Ce a fost mai dificil și cum am rezolvat:** separarea citirii datelor, construirii documentului și tipăririi; am folosit serviciul existent pentru citirea din SQLite și am centralizat generarea documentului în `RaportService`.
-- **Ce concept nou am înțeles:** un `FlowDocument` poate fi construit programatic, inclusiv cu `Table`, `TableRowGroup`, `TableRow` și `TableCell`, apoi transmis către imprimantă prin `IDocumentPaginatorSource`.
