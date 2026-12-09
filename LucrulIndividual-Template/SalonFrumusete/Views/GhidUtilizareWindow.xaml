@@ -177,174 +177,203 @@
                         BorderBrush="#EFE3EA"
                         BorderThickness="1">
 
-                    <FlowDocumentReader IsFindEnabled="True"
-                                        IsPrintEnabled="True"
-                                        IsPageViewEnabled="True"
-                                        IsTwoPageViewEnabled="False"
-                                        IsScrollViewEnabled="True"
-                                        ViewingMode="Scroll">
+                    <DockPanel>
+                        <!-- Instrumente pentru adnotarea ghidului -->
+                        <ToolBar DockPanel.Dock="Top"
+                                 Background="#F3E5ED"
+                                 Padding="6">
+                            <Button Content="Adaugă notă"
+                                    Padding="12,6"
+                                    Margin="3"
+                                    Click="AdaugaNota_Click"
+                                    ToolTip="Adaugă o notă pe textul selectat" />
+                            <Button Content="Evidențiază text"
+                                    Padding="12,6"
+                                    Margin="3"
+                                    Click="EvidentiazaText_Click"
+                                    ToolTip="Evidențiază textul selectat" />
+                            <Separator />
+                            <Button Content="Salvează adnotările"
+                                    Padding="12,6"
+                                    Margin="3"
+                                    Click="SalveazaAdnotari_Click"
+                                    ToolTip="Salvează notele și evidențierile" />
+                            <TextBlock Text="Selectează mai întâi textul din ghid."
+                                       VerticalAlignment="Center"
+                                       Margin="10,0,4,0"
+                                       Foreground="#43263B" />
+                        </ToolBar>
 
-                        <FlowDocument PagePadding="25"
-                                      FontFamily="Segoe UI"
-                                      FontSize="14"
-                                      Foreground="#493D46"
-                                      ColumnWidth="900">
+                        <FlowDocumentReader x:Name="GhidReader"
+                                            IsFindEnabled="True"
+                                            IsPrintEnabled="True"
+                                            IsPageViewEnabled="True"
+                                            IsTwoPageViewEnabled="False"
+                                            IsScrollViewEnabled="True"
+                                            ViewingMode="Scroll">
 
-                            <Paragraph FontSize="24"
-                                       FontWeight="Bold"
-                                       Foreground="#43263B">
-                                Ghidul utilizatorului
-                            </Paragraph>
+                            <FlowDocument PagePadding="25"
+                                          FontFamily="Segoe UI"
+                                          FontSize="14"
+                                          Foreground="#493D46"
+                                          ColumnWidth="900">
 
-                            <Paragraph>
-                                Aplicația Salon Beauty permite gestionarea activității unui salon de frumusețe.
+                                <Paragraph FontSize="24"
+                                           FontWeight="Bold"
+                                           Foreground="#43263B">
+                                    Ghidul utilizatorului
+                                </Paragraph>
+
+                                <Paragraph>
+                                    Aplicația Salon Beauty permite gestionarea activității unui salon de frumusețe.
                                 Prin intermediul interfeței, utilizatorul poate administra informațiile disponibile
                                 despre clienți, servicii și programări.
-                            </Paragraph>
+                                </Paragraph>
 
-                            <Paragraph FontSize="19"
-                                       FontWeight="Bold"
-                                       Foreground="#A64D79"
-                                       Margin="0,15,0,5">
-                                1. Gestionarea programărilor
-                            </Paragraph>
+                                <Paragraph FontSize="19"
+                                           FontWeight="Bold"
+                                           Foreground="#A64D79"
+                                           Margin="0,15,0,5">
+                                    1. Gestionarea programărilor
+                                </Paragraph>
 
-                            <Paragraph>
-                                Secțiunea programărilor este utilizată pentru consultarea și administrarea
+                                <Paragraph>
+                                    Secțiunea programărilor este utilizată pentru consultarea și administrarea
                                 programărilor înregistrate în aplicație.
-                            </Paragraph>
+                                </Paragraph>
 
-                            <List MarkerStyle="Disc">
-                                <ListItem>
-                                    <Paragraph>Consultă lista programărilor existente.</Paragraph>
-                                </ListItem>
-                                <ListItem>
-                                    <Paragraph>Adaugă o programare nouă folosind formularul disponibil.</Paragraph>
-                                </ListItem>
-                                <ListItem>
-                                    <Paragraph>Selectează o programare pentru modificare.</Paragraph>
-                                </ListItem>
-                                <ListItem>
-                                    <Paragraph>Verifică informațiile înainte de salvare.</Paragraph>
-                                </ListItem>
-                            </List>
+                                <List MarkerStyle="Disc">
+                                    <ListItem>
+                                        <Paragraph>Consultă lista programărilor existente.</Paragraph>
+                                    </ListItem>
+                                    <ListItem>
+                                        <Paragraph>Adaugă o programare nouă folosind formularul disponibil.</Paragraph>
+                                    </ListItem>
+                                    <ListItem>
+                                        <Paragraph>Selectează o programare pentru modificare.</Paragraph>
+                                    </ListItem>
+                                    <ListItem>
+                                        <Paragraph>Verifică informațiile înainte de salvare.</Paragraph>
+                                    </ListItem>
+                                </List>
 
-                            <Paragraph FontSize="19"
-                                       FontWeight="Bold"
-                                       Foreground="#A64D79"
-                                       Margin="0,15,0,5">
-                                2. Căutarea și filtrarea
-                            </Paragraph>
+                                <Paragraph FontSize="19"
+                                           FontWeight="Bold"
+                                           Foreground="#A64D79"
+                                           Margin="0,15,0,5">
+                                    2. Căutarea și filtrarea
+                                </Paragraph>
 
-                            <Paragraph>
-                                Funcțiile de căutare și filtrare permit identificarea mai rapidă
+                                <Paragraph>
+                                    Funcțiile de căutare și filtrare permit identificarea mai rapidă
                                 a înregistrărilor, în funcție de criteriile disponibile în interfață.
-                            </Paragraph>
+                                </Paragraph>
 
-                            <Paragraph FontSize="19"
-                                       FontWeight="Bold"
-                                       Foreground="#A64D79"
-                                       Margin="0,15,0,5">
-                                3. Setările aplicației
-                            </Paragraph>
+                                <Paragraph FontSize="19"
+                                           FontWeight="Bold"
+                                           Foreground="#A64D79"
+                                           Margin="0,15,0,5">
+                                    3. Setările aplicației
+                                </Paragraph>
 
-                            <Paragraph>
-                                Dacă aplicația oferă opțiuni de personalizare, acestea pot fi accesate
+                                <Paragraph>
+                                    Dacă aplicația oferă opțiuni de personalizare, acestea pot fi accesate
                                 din secțiunea corespunzătoare a meniului.
-                            </Paragraph>
+                                </Paragraph>
 
-                            <Paragraph FontSize="19"
-                                       FontWeight="Bold"
-                                       Foreground="#A64D79"
-                                       Margin="0,15,0,5">
-                                4. Operații de bază
-                            </Paragraph>
+                                <Paragraph FontSize="19"
+                                           FontWeight="Bold"
+                                           Foreground="#A64D79"
+                                           Margin="0,15,0,5">
+                                    4. Operații de bază
+                                </Paragraph>
 
-                            <Table CellSpacing="0">
-                                <Table.Columns>
-                                    <TableColumn Width="150" />
-                                    <TableColumn Width="*" />
-                                </Table.Columns>
+                                <Table CellSpacing="0">
+                                    <Table.Columns>
+                                        <TableColumn Width="150" />
+                                        <TableColumn Width="*" />
+                                    </Table.Columns>
 
-                                <TableRowGroup>
-                                    <TableRow Background="#43263B">
-                                        <TableCell Padding="8">
-                                            <Paragraph Foreground="White"
-                                                       FontWeight="Bold">Operație</Paragraph>
-                                        </TableCell>
-                                        <TableCell Padding="8">
-                                            <Paragraph Foreground="White"
-                                                       FontWeight="Bold">Descriere</Paragraph>
-                                        </TableCell>
-                                    </TableRow>
+                                    <TableRowGroup>
+                                        <TableRow Background="#43263B">
+                                            <TableCell Padding="8">
+                                                <Paragraph Foreground="White"
+                                                           FontWeight="Bold">Operație</Paragraph>
+                                            </TableCell>
+                                            <TableCell Padding="8">
+                                                <Paragraph Foreground="White"
+                                                           FontWeight="Bold">Descriere</Paragraph>
+                                            </TableCell>
+                                        </TableRow>
 
-                                    <TableRow>
-                                        <TableCell Padding="8">
-                                            <Paragraph>Adăugare</Paragraph>
-                                        </TableCell>
-                                        <TableCell Padding="8">
-                                            <Paragraph>Introducerea unei înregistrări noi.</Paragraph>
-                                        </TableCell>
-                                    </TableRow>
+                                        <TableRow>
+                                            <TableCell Padding="8">
+                                                <Paragraph>Adăugare</Paragraph>
+                                            </TableCell>
+                                            <TableCell Padding="8">
+                                                <Paragraph>Introducerea unei înregistrări noi.</Paragraph>
+                                            </TableCell>
+                                        </TableRow>
 
-                                    <TableRow Background="#F8F1F5">
-                                        <TableCell Padding="8">
-                                            <Paragraph>Modificare</Paragraph>
-                                        </TableCell>
-                                        <TableCell Padding="8">
-                                            <Paragraph>Actualizarea informațiilor unei înregistrări existente.</Paragraph>
-                                        </TableCell>
-                                    </TableRow>
+                                        <TableRow Background="#F8F1F5">
+                                            <TableCell Padding="8">
+                                                <Paragraph>Modificare</Paragraph>
+                                            </TableCell>
+                                            <TableCell Padding="8">
+                                                <Paragraph>Actualizarea informațiilor unei înregistrări existente.</Paragraph>
+                                            </TableCell>
+                                        </TableRow>
 
-                                    <TableRow>
-                                        <TableCell Padding="8">
-                                            <Paragraph>Căutare</Paragraph>
-                                        </TableCell>
-                                        <TableCell Padding="8">
-                                            <Paragraph>Identificarea unei înregistrări după criterii disponibile.</Paragraph>
-                                        </TableCell>
-                                    </TableRow>
+                                        <TableRow>
+                                            <TableCell Padding="8">
+                                                <Paragraph>Căutare</Paragraph>
+                                            </TableCell>
+                                            <TableCell Padding="8">
+                                                <Paragraph>Identificarea unei înregistrări după criterii disponibile.</Paragraph>
+                                            </TableCell>
+                                        </TableRow>
 
-                                    <TableRow Background="#F8F1F5">
-                                        <TableCell Padding="8">
-                                            <Paragraph>Salvare</Paragraph>
-                                        </TableCell>
-                                        <TableCell Padding="8">
-                                            <Paragraph>Înregistrarea modificărilor în baza de date.</Paragraph>
-                                        </TableCell>
-                                    </TableRow>
-                                </TableRowGroup>
-                            </Table>
+                                        <TableRow Background="#F8F1F5">
+                                            <TableCell Padding="8">
+                                                <Paragraph>Salvare</Paragraph>
+                                            </TableCell>
+                                            <TableCell Padding="8">
+                                                <Paragraph>Înregistrarea modificărilor în baza de date.</Paragraph>
+                                            </TableCell>
+                                        </TableRow>
+                                    </TableRowGroup>
+                                </Table>
 
-                            <Paragraph FontSize="19"
-                                       FontWeight="Bold"
-                                       Foreground="#A64D79"
-                                       Margin="0,18,0,5">
-                                5. Recomandări
-                            </Paragraph>
+                                <Paragraph FontSize="19"
+                                           FontWeight="Bold"
+                                           Foreground="#A64D79"
+                                           Margin="0,18,0,5">
+                                    5. Recomandări
+                                </Paragraph>
 
-                            <List MarkerStyle="Disc">
-                                <ListItem>
-                                    <Paragraph>Verifică informațiile introduse înainte de salvare.</Paragraph>
-                                </ListItem>
-                                <ListItem>
-                                    <Paragraph>Completează câmpurile obligatorii.</Paragraph>
-                                </ListItem>
-                                <ListItem>
-                                    <Paragraph>Consultă periodic lista programărilor.</Paragraph>
-                                </ListItem>
-                            </List>
+                                <List MarkerStyle="Disc">
+                                    <ListItem>
+                                        <Paragraph>Verifică informațiile introduse înainte de salvare.</Paragraph>
+                                    </ListItem>
+                                    <ListItem>
+                                        <Paragraph>Completează câmpurile obligatorii.</Paragraph>
+                                    </ListItem>
+                                    <ListItem>
+                                        <Paragraph>Consultă periodic lista programărilor.</Paragraph>
+                                    </ListItem>
+                                </List>
 
-                            <Paragraph FontSize="15"
-                                       FontWeight="Bold"
-                                       Foreground="#A64D79"
-                                       TextAlignment="Center"
-                                       Margin="0,25,0,5">
-                                Îți mulțumim că utilizezi Salon Beauty!
-                            </Paragraph>
+                                <Paragraph FontSize="15"
+                                           FontWeight="Bold"
+                                           Foreground="#A64D79"
+                                           TextAlignment="Center"
+                                           Margin="0,25,0,5">
+                                    Îți mulțumim că utilizezi Salon Beauty!
+                                </Paragraph>
 
-                        </FlowDocument>
-                    </FlowDocumentReader>
+                            </FlowDocument>
+                        </FlowDocumentReader>
+                    </DockPanel>
                 </Border>
 
             </StackPanel>
