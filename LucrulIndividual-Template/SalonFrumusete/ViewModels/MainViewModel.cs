@@ -55,14 +55,8 @@ namespace SalonFrumusete.ViewModels
             "Machiaj Profesional"
         };
 
-        public ObservableCollection<string> OptiuniFiltruServiciu { get; } = new()
-        {
-            ToateServiciile,
-            "Tuns / Coafat",
-            "Manichiură / Pedichiură",
-            "Tratament Facial",
-            "Machiaj Profesional"
-        };
+        // Se construiește în constructor din ServiciiDisponibile, ca lista serviciilor să existe într-un singur loc
+        public ObservableCollection<string> OptiuniFiltruServiciu { get; }
 
         public ObservableCollection<string> OptiuniSortare { get; } = new()
         {
@@ -103,6 +97,9 @@ namespace SalonFrumusete.ViewModels
         {
             _dialog = dialog;
             _date = date;
+
+            OptiuniFiltruServiciu = new ObservableCollection<string>(
+                new[] { ToateServiciile }.Concat(ServiciiDisponibile));
 
             ProgramariView = CollectionViewSource.GetDefaultView(Programari);
             ProgramariView.Filter = FiltreazaProgramare;

@@ -72,10 +72,8 @@ namespace SalonFrumusete
         {
             try
             {
-                // Citim datele actualizate direct prin serviciul care acceseaza SQLite.
                 var programari = await Vm.CitesteProgramariPentruRaportAsync();
 
-                // RaportService construieste tabelul dinamic si deschide PrintDialog.
                 var raport = RaportService.GenereazaRaportProgramariNeconfirmate(programari);
                 RaportService.TiparesteRaport(raport, "Raport programari neconfirmate");
             }
@@ -89,7 +87,6 @@ namespace SalonFrumusete
             }
         }
 
-        // Handlerele comenzilor doar transmit acțiunea către ViewModel
         private void AdaugaRapida_Executed(object sender, ExecutedRoutedEventArgs e) => txtNumeClient.Focus();
         private void New_Executed(object sender, ExecutedRoutedEventArgs e) => Vm.ReseteazaCommand.Execute(null);
 

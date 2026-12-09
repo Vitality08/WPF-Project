@@ -41,7 +41,7 @@ namespace SalonFrumusete
             }
             catch
             {
-                // Ignorăm erorile minore la salvarea setărilor de fereastră în Etapa I
+
             }
         }
 
@@ -53,10 +53,12 @@ namespace SalonFrumusete
             return Path.Combine(folder, "window_settings.json");
         }
 
+        public static WindowSettings? SetariFereastra { get; private set; }
+
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-            _ = IncarcaSetariFereastra();
+            SetariFereastra = IncarcaSetariFereastra();   
         }
     }
 }

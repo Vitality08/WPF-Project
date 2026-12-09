@@ -199,7 +199,7 @@
 
                     <TextBlock Grid.Row="0"
                                Grid.Column="1"
-                               Text="v0.5 (Etapa I)"
+                               Text="v1(Etapa II)"
                                FontSize="11"
                                Foreground="#C2185B"
                                FontWeight="Bold" />
