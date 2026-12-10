@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Printing;
 using System.Windows.Media;
 using SalonFrumusete.Models;
 
@@ -11,24 +12,36 @@ namespace SalonFrumusete.Services
 {
     public static class RaportService
     {
-        // Construieste raportul folosind datele primite din baza SQLite.
+        // Varianta veche, pastrata pentru compatibilitate: toate programarile neconfirmate.
         public static FlowDocument GenereazaRaportProgramariNeconfirmate(
             IEnumerable<ProgramareSalon> toateProgramarile)
         {
-            var programari = toateProgramarile
-                .Where(p => !p.EsteConfirmata)
+            return GenereazaRaport(toateProgramarile, "toate serviciile", true);
+        }
+
+        // Construieste raportul din lista primita (deja filtrata dupa serviciu si cautare).
+        // Daca doarNeconfirmate este adevarat, raportul pastreaza doar programarile neconfirmate.
+        public static FlowDocument GenereazaRaport(
+            IEnumerable<ProgramareSalon> sursa,
+            string descriereFiltru,
+            bool doarNeconfirmate)
+        {
+            var programari = sursa
+                .Where(p => !doarNeconfirmate || !p.EsteConfirmata)
                 .OrderBy(p => p.DataOra)
                 .ToList();
 
             var document = new FlowDocument
             {
+                Background = Brushes.White,
+                Foreground = Brushes.Black,
                 PagePadding = new Thickness(35),
                 ColumnWidth = double.PositiveInfinity,
                 FontFamily = new FontFamily("Segoe UI"),
                 FontSize = 10
             };
 
-            var titlu = new Paragraph(new Run("RAPORT - PROGRAMARI NECONFIRMATE"))
+            var titlu = new Paragraph(new Run(doarNeconfirmate ? "RAPORT - PROGRAMARI NECONFIRMATE" : "RAPORT - PROGRAMARI"))
             {
                 FontSize = 18,
                 FontWeight = FontWeights.Bold,
@@ -53,8 +66,16 @@ namespace SalonFrumusete.Services
             };
             document.Blocks.Add(dataGenerarii);
 
+            var filtru = new Paragraph(new Run($"Filtru aplicat: {descriereFiltru}"))
+            {
+                Margin = new Thickness(0, 0, 0, 6)
+            };
+            document.Blocks.Add(filtru);
+
             var total = new Paragraph(
-                new Run($"Numar programari neconfirmate: {programari.Count}"))
+                new Run(doarNeconfirmate
+                    ? $"Numar programari neconfirmate: {programari.Count}"
+                    : $"Numar programari: {programari.Count}"))
             {
                 FontWeight = FontWeights.Bold,
                 Margin = new Thickness(0, 0, 0, 12)
@@ -106,7 +127,7 @@ namespace SalonFrumusete.Services
             if (programari.Count == 0)
             {
                 var randGol = new TableRow();
-                randGol.Cells.Add(CreeazaCelula("Nu exista programari neconfirmate.", false));
+                randGol.Cells.Add(CreeazaCelula(doarNeconfirmate ? "Nu exista programari neconfirmate." : "Nu exista programari pentru filtrul ales.", false));
                 for (int i = 1; i < coloane.Length; i++)
                     randGol.Cells.Add(CreeazaCelula(string.Empty, false));
 
@@ -153,6 +174,54 @@ namespace SalonFrumusete.Services
             dialog.PrintDocument(sursa.DocumentPaginator, numeDocument);
 
             return true;
+        }
+
+        // Trimite documentul direct catre imprimanta virtuala "Microsoft Print to PDF" (fara sa alegi imprimanta).
+        // Windows cere doar numele fisierului PDF. Intoarce false daca imprimanta nu exista pe acest calculator.
+        public static bool SalveazaCaPdf(FlowDocument raport, string numeDocument)
+        {
+            LocalPrintServer? server = null;
+            PrintQueue? coada = null;
+
+            try
+            {
+                server = new LocalPrintServer();
+                coada = server.GetPrintQueues()
+                    .FirstOrDefault(q => q.Name.Equals("Microsoft Print to PDF", StringComparison.OrdinalIgnoreCase));
+            }
+            catch
+            {
+                // Daca lista imprimantelor nu poate fi citita, utilizatorul va folosi butonul Tipareste.
+                server?.Dispose();
+                return false;
+            }
+
+            // Serverul ramane deschis cat timp se foloseste coada de tiparire.
+            try
+            {
+                if (coada == null)
+                    return false;
+
+                var dialog = new PrintDialog { PrintQueue = coada };
+
+                // Valori implicite pentru A4 (la 96 dpi), daca imprimanta nu raporteaza zona de tiparire.
+                double latime = dialog.PrintableAreaWidth > 0 ? dialog.PrintableAreaWidth : 793.7;
+                double inaltime = dialog.PrintableAreaHeight > 0 ? dialog.PrintableAreaHeight : 1122.5;
+
+                raport.PageWidth = latime;
+                raport.PageHeight = inaltime;
+                raport.ColumnWidth = latime;
+
+                IDocumentPaginatorSource sursa = raport;
+                dialog.PrintDocument(sursa.DocumentPaginator, numeDocument);
+
+                return true;
+            }
+            finally
+            {
+                coada?.Dispose();
+                server?.Dispose();
+            }
         }
 
         private static TableCell CreeazaCelula(string continut, bool esteAntet)

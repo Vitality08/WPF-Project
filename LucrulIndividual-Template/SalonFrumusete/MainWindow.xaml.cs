@@ -72,12 +72,12 @@ namespace SalonFrumusete
         {
             try
             {
-                // Citim datele actualizate direct prin serviciul care acceseaza SQLite.
-                var programari = await Vm.CitesteProgramariPentruRaportAsync();
+                // Citim din SQLite programarile care respecta filtrul curent (serviciu si cautare).
+                var programari = await Vm.CitesteProgramariFiltrateAsync();
 
-                // RaportService construieste tabelul dinamic si deschide PrintDialog.
-                var raport = RaportService.GenereazaRaportProgramariNeconfirmate(programari);
-                RaportService.TiparesteRaport(raport, "Raport programari neconfirmate");
+                // Fereastra de raport afiseaza lista si ofera butoanele Tipareste / Salveaza PDF.
+                var fereastra = new RaportWindow(programari, Vm.DescriereFiltruCurent) { Owner = this };
+                fereastra.ShowDialog();
             }
             catch (Exception ex)
             {

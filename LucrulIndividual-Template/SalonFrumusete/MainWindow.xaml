@@ -204,6 +204,8 @@
             <MenuItem Header="Rapoarte">
                 <MenuItem Header="Programări neconfirmate"
                           Click="MeniuRaportProgramari_Click" />
+                <MenuItem Header="Raport programări"
+                          Click="MeniuRaportProgramari_Click" />
             </MenuItem>
 
         </Menu>

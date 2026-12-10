@@ -89,6 +89,29 @@ namespace SalonFrumusete.ViewModels
             return _date.CitesteProgramariAsync();
         }
 
+        // Reinterogheaza baza SQLite si pastreaza doar programarile care respecta filtrul curent
+        // (serviciul ales si textul din casuta de cautare), la fel ca lista din fereastra principala.
+        public async Task<List<ProgramareSalon>> CitesteProgramariFiltrateAsync()
+        {
+            var toate = await _date.CitesteProgramariAsync();
+            return toate.Where(SePotrivesteFiltrului).ToList();
+        }
+
+        // Descrierea filtrului curent, afisata in antetul raportului.
+        public string DescriereFiltruCurent
+        {
+            get
+            {
+                bool toateServiciile = string.IsNullOrWhiteSpace(FiltruServiciu) || FiltruServiciu == ToateServiciile;
+                string serviciu = toateServiciile ? "toate serviciile" : FiltruServiciu.Trim();
+                string text = TextCautare.Trim();
+
+                return text.Length == 0
+                    ? $"Serviciu: {serviciu}"
+                    : $"Serviciu: {serviciu}; cautare: \"{text}\"";
+            }
+        }
+
         public MainViewModel() : this(new DialogService(), new ProgramareService())
         {
         }
@@ -449,9 +472,12 @@ namespace SalonFrumusete.ViewModels
 
         private bool FiltreazaProgramare(object element)
         {
-            if (element is not ProgramareSalon p)
-                return false;
+            return element is ProgramareSalon p && SePotrivesteFiltrului(p);
+        }
 
+        // Aceeasi regula de filtrare este folosita si pentru lista, si pentru raport.
+        private bool SePotrivesteFiltrului(ProgramareSalon p)
+        {
             string text = TextCautare.Trim();
             bool potrivireText = text.Length == 0 ||
                                  p.NumeClient.Contains(text, StringComparison.CurrentCultureIgnoreCase) ||
