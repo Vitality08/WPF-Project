@@ -21,6 +21,7 @@ namespace SalonFrumusete
             }
             catch
             {
+                // Setările ferestrei nu sunt critice: la eroare aplicația pornește cu dimensiunile implicite.
                 return null;
             }
         }
@@ -41,7 +42,7 @@ namespace SalonFrumusete
             }
             catch
             {
-
+                // Setările ferestrei nu sunt critice: la eroare aplicația continuă fără să le salveze.
             }
         }
 
@@ -53,12 +54,13 @@ namespace SalonFrumusete
             return Path.Combine(folder, "window_settings.json");
         }
 
+        // Setările ferestrei se citesc o singură dată, la pornirea aplicației
         public static WindowSettings? SetariFereastra { get; private set; }
 
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-            SetariFereastra = IncarcaSetariFereastra();   
+            SetariFereastra = IncarcaSetariFereastra();
         }
     }
 }

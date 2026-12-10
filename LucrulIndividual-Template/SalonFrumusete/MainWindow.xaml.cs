@@ -31,7 +31,7 @@ namespace SalonFrumusete
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            var setari = App.IncarcaSetariFereastra();
+            var setari = App.SetariFereastra;
             if (setari != null)
             {
                 if (setari.Width >= MinWidth && setari.Width <= SystemParameters.VirtualScreenWidth)
@@ -72,8 +72,10 @@ namespace SalonFrumusete
         {
             try
             {
+                // Citim datele actualizate direct prin serviciul care acceseaza SQLite.
                 var programari = await Vm.CitesteProgramariPentruRaportAsync();
 
+                // RaportService construieste tabelul dinamic si deschide PrintDialog.
                 var raport = RaportService.GenereazaRaportProgramariNeconfirmate(programari);
                 RaportService.TiparesteRaport(raport, "Raport programari neconfirmate");
             }
@@ -87,6 +89,7 @@ namespace SalonFrumusete
             }
         }
 
+        // Handlerele comenzilor doar transmit acțiunea către ViewModel
         private void AdaugaRapida_Executed(object sender, ExecutedRoutedEventArgs e) => txtNumeClient.Focus();
         private void New_Executed(object sender, ExecutedRoutedEventArgs e) => Vm.ReseteazaCommand.Execute(null);
 
@@ -215,6 +218,7 @@ namespace SalonFrumusete
                 }
                 catch
                 {
+                    // Preferința nu este critică: la eroare se folosesc valorile implicite.
                 }
             }
         }
@@ -236,6 +240,7 @@ namespace SalonFrumusete
             }
             catch
             {
+                // Preferința nu este critică: la eroare se folosesc valorile implicite.
             }
         }
 
@@ -252,6 +257,7 @@ namespace SalonFrumusete
             }
             catch
             {
+                // Preferința nu este critică: la eroare se folosesc valorile implicite.
             }
 
             return "Luminoasa";
